@@ -73,7 +73,7 @@ effectiveness(_, _, 1).  % basis
 
 get_effectiveness(AtkType, DefType, Multiplier) :-
     effectiveness(AtkType, DefType, Multiplier), !.
-get_effectiveness(_, _, 1).
+get_effectiveness(_, _, 1). % basis
 
 
 % get_skill_info(Name, Type, Power, Effect, Cooldown)
