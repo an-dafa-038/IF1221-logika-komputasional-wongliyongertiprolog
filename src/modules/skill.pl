@@ -1,14 +1,6 @@
 % skill.pl
 % Fakta dan rule terkait skill dan efek dalam permainan
 
-:- module(skill, [
-    skill/5,
-    effect_detail/4,
-    effectiveness/3,
-    get_effectiveness/3,
-    get_skill_info/5
-]).
-
 % skill(Nama, Type, Power, Effect, Cooldown)
 
 skill(tackle, normal, 35, none, 0).
