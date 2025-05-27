@@ -1,0 +1,99 @@
+% Entry point
+
+
+initPeta :-
+    write('Move left: '),
+    write('20'),
+    nl,
+    random(0,7, PlayerX),
+    random(0,7, PlayerY),
+    generate_random_positions(32, GrassPositions, PlayerX, PlayerY),
+    generate_random_positions(10, Common_Pokemon_Pos, PlayerX, PlayerY),
+    draw_scaled_grid(8, 8, 64, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY),
+    draw_horizontal_line(8, 64),!.
+% Generate positions (same as before)
+generate_all_positions(PosList, PlayerX, PlayerY) :-
+    findall((X,Y), (between(0,7,X), between(0,7,Y), X =\= PlayerX, Y =\= PlayerY), PosList).
+
+shuffle_list([], []).
+shuffle_list(List, [Elem|Shuffled]) :-
+    length(List, Len),
+    Len > 0,
+    random(0, Len, Index),
+    nth0(Index, List, Elem),
+    delete(List, Elem, Rest),
+    shuffle_list(Rest, Shuffled).
+
+generate_random_positions(N, Positions, PlayerX, PlayerY) :-
+    generate_all_positions(All, PlayerX, PlayerY),
+    shuffle_list(All, Shuffled),
+    take_n(N, Shuffled, Positions).
+
+take_n(0, _, []) :- !.
+take_n(_, [], []) :- !.
+take_n(N, [H|T], [H|Rest]) :-
+    N1 is N - 1,
+    take_n(N1, T, Rest).
+
+% Draw the full grid, each cell is Width x Height
+draw_scaled_grid(0, _, _, _, _, _, _) :- !.
+draw_scaled_grid(N, CellH, CellW, Marks, Common_Pokemon_Pos, PlayerX, PlayerY) :-
+    N > 0,
+    draw_horizontal_line(8, CellW),
+    RowIndex is 8 - N,
+    draw_scaled_row(RowIndex, 8, CellH, CellW, Marks,Common_Pokemon_Pos, PlayerX, PlayerY),
+    N1 is N - 1,
+    draw_scaled_grid(N1, CellH, CellW, Marks, Common_Pokemon_Pos, PlayerX, PlayerY).
+
+% Draw horizontal divider like +---+---+...
+draw_horizontal_line(0, _) :- write('+'), nl.
+draw_horizontal_line(N, CellW) :-
+    write('+'),
+    draw_n_chars('-', CellW),
+    N1 is N - 1,
+    draw_horizontal_line(N1, CellW).
+
+draw_n_chars(_, 0).
+draw_n_chars(Char, N) :-
+    N > 0,
+    write(Char),
+    N1 is N - 1,
+    draw_n_chars(Char, N1).
+
+% Draw cell row with CellH rows
+draw_scaled_row(_, _, 0, _, _, _, _, _) :- !.
+draw_scaled_row(Row, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, PlayerX, PlayerY) :-
+    draw_scaled_row_line(Row, 0, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, PlayerX, PlayerY),
+    L1 is LineInCell - 1,
+    draw_scaled_row(Row, TotalCols, L1, CellW, Marks, Common_Pokemon, PlayerX, PlayerY).
+
+% Draw one horizontal line of all cells
+draw_scaled_row_line(_, Col, TotalCols, _, _, _, _, _, _) :-
+    Col >= TotalCols, write('|'), nl, write('|'),nl.
+draw_scaled_row_line(Row, Col, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, PlayerX, PlayerY) :-
+    write('|'),
+    ( 
+        LineInCell =:= 4, Col =:= PlayerX, Row =:= PlayerY ,
+        write_centered('P', CellW)
+    ;
+        LineInCell =:= 4, member((Col, Row), Marks) ,
+        write_centered('#', CellW)
+    ;
+        LineInCell =:= 4, member((Col, Row), Common_Pokemon) ,
+        write_centered('C', CellW)
+    ;
+        
+        write_n_spaces(CellW)
+    ),
+    C1 is Col + 1,
+    draw_scaled_row_line(Row, C1, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, PlayerX, PlayerY).
+
+% Print centered content like '#', padded with spaces
+write_centered(Char, W) :-
+    Pad is (W - 1) // 2,
+    write_n_spaces(Pad),
+    write(Char),
+    write_n_spaces(W - Pad - 1).
+
+write_n_spaces(N) :-
+    draw_n_chars(' ', N).
