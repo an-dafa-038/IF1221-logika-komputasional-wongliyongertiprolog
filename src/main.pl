@@ -1,6 +1,6 @@
-:- include('src/modules/pemain.pl').
-:- include('src/modules/pokemon.pl').
-:- include('src/modules/skill.pl').
-:- include('src/modules/rumus.pl').
-:- include('src/modules/startGame.pl').
-:- include('src/modules/initPeta.pl').
+:- include('./modules/pemain.pl').
+:- include('./modules/pokemon.pl').
+:- include('./modules/skill.pl').
+:- include('./modules/rumus.pl').
+:- include('./modules/startGame.pl').
+:- include('./modules/initPeta.pl').

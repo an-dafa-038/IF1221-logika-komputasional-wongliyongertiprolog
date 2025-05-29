@@ -1,19 +1,16 @@
 % Entry point
 
 
-initPeta :-
-    write('Move left: '),
-    write('20'),
-    nl,
-    random(0,7, PlayerX),
-    random(0,7, PlayerY),
+showMap :-
+    pemain(_,PlayerX,PlayerY,Turn),
+    format('Move left: ~w~n', [Turn]),
     generate_random_positions(32, GrassPositions, PlayerX, PlayerY),
     generate_random_positions(10, Common_Pokemon_Pos, PlayerX, PlayerY),
-    draw_scaled_grid(8, 8, 64, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY),
-    draw_horizontal_line(8, 64),!.
+    draw_scaled_grid(8, 3, 9, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY),
+    draw_horizontal_line(8, 9),!.
 % Generate positions (same as before)
 generate_all_positions(PosList, PlayerX, PlayerY) :-
-    findall((X,Y), (between(0,7,X), between(0,7,Y), X =\= PlayerX, Y =\= PlayerY), PosList).
+    findall((X,Y), (between(0,7,X), between(0,7,Y), (X =\= PlayerX ; Y =\= PlayerY)), PosList).
 
 shuffle_list([], []).
 shuffle_list(List, [Elem|Shuffled]) :-
@@ -69,17 +66,17 @@ draw_scaled_row(Row, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, Player
 
 % Draw one horizontal line of all cells
 draw_scaled_row_line(_, Col, TotalCols, _, _, _, _, _, _) :-
-    Col >= TotalCols, write('|'), nl, write('|'),nl.
+    Col >= TotalCols, write('|'),nl.
 draw_scaled_row_line(Row, Col, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, PlayerX, PlayerY) :-
     write('|'),
     ( 
-        LineInCell =:= 4, Col =:= PlayerX, Row =:= PlayerY ,
+        LineInCell =:= 2, Col =:= PlayerX, Row =:= PlayerY ,
         write_centered('P', CellW)
     ;
-        LineInCell =:= 4, member((Col, Row), Marks) ,
+        LineInCell =:= 2, member((Col, Row), Marks) ,
         write_centered('#', CellW)
     ;
-        LineInCell =:= 4, member((Col, Row), Common_Pokemon) ,
+        LineInCell =:= 2, member((Col, Row), Common_Pokemon) ,
         write_centered('C', CellW)
     ;
         

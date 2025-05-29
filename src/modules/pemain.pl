@@ -22,5 +22,5 @@ input_pemain:-
 
 % Memberikan koordinat X dan Y secara random dari 1 sampai 8
 set_lokasi_pemain(X,Y):-
-    random(1,9,X),    % generate angka random X antara 1 dan 8
-    random(1,9,Y).    % generate angka random Y antara 1 dan 8
+    random(0,8,X),    % generate angka random X antara 1 dan 8
+    random(0,8,Y).    % generate angka random Y antara 1 dan 8
