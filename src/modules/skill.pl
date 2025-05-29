@@ -1,7 +1,6 @@
 % skill.pl
 % Fakta dan rule terkait skill dan efek dalam permainan
 
-
 % skill(Nama, Type, Power, Effect, Cooldown)
 
 skill(tackle, normal, 35, none, 0).
