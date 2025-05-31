@@ -1,11 +1,23 @@
-% Entry point
-
-
-showMap :-
+% List posisi
+:- dynamic(grassPos/1).         % grassPos([ListOfGrassPos])
+:- dynamic(commonPokemonPos/1).  % Common_Pokemon_Pos([ListOfCommonPokemonPos])
+initMap :-
+    nl,
     pemain(_,PlayerX,PlayerY,Turn),
     format('Move left: ~w~n', [Turn]),
     generate_random_positions(32, GrassPositions, PlayerX, PlayerY),
+    assertz(grassPos(GrassPositions)),
     generate_random_positions(10, Common_Pokemon_Pos, PlayerX, PlayerY),
+    assertz(commonPokemonPos(Common_Pokemon_Pos)),
+    generate_wild_pokemon(19, 0, GrassPositions, Common_Pokemon_Pos),
+    draw_scaled_grid(8, 3, 9, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY),
+    draw_horizontal_line(8, 9),!.
+showMap :-
+    nl,
+    pemain(_,PlayerX,PlayerY,Turn),
+    format('Move left: ~w~n', [Turn]),
+    grassPos(GrassPositions),
+    commonPokemonPos(Common_Pokemon_Pos),
     draw_scaled_grid(8, 3, 9, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY),
     draw_horizontal_line(8, 9),!.
 % Generate positions (same as before)

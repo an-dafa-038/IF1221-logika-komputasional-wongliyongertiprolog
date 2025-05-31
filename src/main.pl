@@ -4,3 +4,5 @@
 :- include('./modules/rumus.pl').
 :- include('./modules/startGame.pl').
 :- include('./modules/initPeta.pl').
+:- include('./modules/eksplorasi.pl').
+:- include('./modules/wildPokemon.pl').
