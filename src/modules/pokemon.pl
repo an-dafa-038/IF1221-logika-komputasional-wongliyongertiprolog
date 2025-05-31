@@ -3,7 +3,7 @@
 
 :- dynamic(player_party/1).     % player_party([ListOfPokemon])
 :- dynamic(id_counter/1).       % id_counter(N) : counter untuk generate ID
-
+:- dynamic(playersPokemon/1).
 % data pokemon yang aktif
 :- dynamic(species/2).          % species(PokemonID, Species)
 :- dynamic(exp/2).              % exp(PokemonID, Amount)
@@ -80,4 +80,5 @@ set_pokemon_starter :-
     create_pokemon_starter(Species1, ID1),
     create_pokemon_starter(Species2, ID2),
     assertz(player_party([ID1, ID2])), % Simpan list ID pokemon ke party pemain
+    assertz(playersPokemon([ID1,ID2])),
     format('Kamu mendapatkan ~w dan ~w sebagai starter!~n', [Species1, Species2]).

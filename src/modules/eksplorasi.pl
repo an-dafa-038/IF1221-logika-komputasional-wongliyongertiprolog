@@ -9,19 +9,18 @@ moveUp :-
         assertz(pemain(Nama,X,Y1,Turn1)),
         retract(pemain(Nama,X,Y,Turn)),
         playersPokemon(ListOfPlayersPokemon),
-        heal(0.2,ListOfPlayersPokemon),
+        healPokemon(0.2,ListOfPlayersPokemon),
         write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'),nl,
         checkpos(X,Y1),
-        showMap,!
+        showMap,
+        cekTurn,
+        !
     ;
         Y = 0,
         write('Gagal bergerak ke atas!'), nl,
         write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'),nl,
         !
     ).
-moveUp :-
-    pemain(_,_,_,0),
-    finalBoss,!.
 moveRight :-
     nl,
     pemain(Nama,X,Y,Turn),
@@ -33,19 +32,18 @@ moveRight :-
         assertz(pemain(Nama,X1,Y,Turn1)),
         retract(pemain(Nama,X,Y,Turn)),
         playersPokemon(ListOfPlayersPokemon),
-        heal(0.2,ListOfPlayersPokemon),
+        healPokemon(0.2,ListOfPlayersPokemon),
         write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'),nl,
         checkpos(X1,Y),
-        showMap,!
+        showMap,
+        cekTurn,
+        !
     ;
         X = 7,
         write('Gagal bergerak ke kanan!'), nl,
         write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'),nl,
         !
     ).
-moveRight:-
-    pemain(_,_,_,0),
-    finalBoss,!.
 moveDown :-
     pemain(Nama,X,Y,Turn),
     nl,
@@ -57,19 +55,18 @@ moveDown :-
         assertz(pemain(Nama,X,Y1,Turn1)),
         retract(pemain(Nama,X,Y,Turn)),
         playersPokemon(ListOfPlayersPokemon),
-        heal(0.2,ListOfPlayersPokemon),
+        healPokemon(0.2,ListOfPlayersPokemon),
         write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'),nl,
         checkpos(X,Y1),
-        showMap,!
+        showMap,
+        cekTurn,
+        !
     ;
         Y = 7,
         write('Gagal bergerak ke bawah!'), nl,
         write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'),nl,
     !
     ).
-moveDown:-
-    pemain(_,_,_,0),
-    finalBoss,!.
 moveLeft :-
     nl,
     pemain(Nama,X,Y,Turn),
@@ -82,45 +79,59 @@ moveLeft :-
         retract(pemain(Nama,X,Y,Turn)),
         playersPokemon(ListOfPlayersPokemon),
         playersPokemon(ListOfPlayersPokemon),
-        heal(0.2,ListOfPlayersPokemon),
+        healPokemon(0.2,ListOfPlayersPokemon),
         write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'),nl,
         checkpos(X1,Y),
-        showMap,!
-        ;
+        showMap,
+        cekTurn,
+        !
+    ;
         X = 0,
         write('Gagal bergerak ke kiri!'), nl,
         write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'),nl,
         !
     ).
-moveLeft :-
-    pemain(_,_,_,0),
-    finalBoss,!.
 
-heal(_,[]):-!.
-heal(HealAmount, [ID|Rest]):-
+
+healPokemon(_,[]):-!.
+healPokemon(HealAmount, [ID|Rest]):-
     stats(ID,HP,Atk,Def),
     species(ID, Species),
     level(ID, Level),
     pokemon_data(Species, _, _,MaxHPLev1,_,_,_),
     MaxHP is MaxHPLev1 + 2 * (Level-1), 
-    (
-        AmountToHeal is round(HealAmount*MaxHP),
-        AmountToHeal + HP =< MaxHP,
-        HP1 is AmountToHeal + HP,
-        assertz(stats(ID,HP1,Atk,Def)),
+    AmountToHeal is round(HealAmount * MaxHP),
+    Sum is AmountToHeal + HP,
+    (   
+        Sum < MaxHP,
+        assertz(stats(ID,Sum,Atk,Def)),
         retract(stats(ID,HP,Atk,Def))
     ;
+        Sum >= MaxHP,
         assertz(stats(ID,MaxHP,Atk,Def)),
         retract(stats(ID,HP,Atk,Def))
     ),
-    heal(HealAmount,Rest).
+    healPokemon(HealAmount,Rest).
 
 checkpos(X,Y):-
     grassPos(ListOfGrassPos),
     (    
         member((X,Y),ListOfGrassPos),
         write('Kamu memasuki semak-semak!'),nl
+    ;
+        pokeCenter(X,Y,HealLeft),
+        (
+            HealLeft > 0,
+            write('Kamu berada di PokeCenter! Ketik "heal." untuk memulihkan HP seluruh pokemonmu!'),nl,
+            write('Perintah Heal akan mengurangi 1 Turn'),nl,
+            format('Sisa kesempatan untuk heal : ~w kali~n',[HealLeft])
         ;
+            HealLeft = 0,
+            write('Kesempatan untuk heal sudah habis! Semoga beruntung!'),nl
+        )
+        
+    
+    ;
         \+member((X,Y),ListOfGrassPos),
         nl
     )
@@ -153,3 +164,40 @@ pilih(3):-
     write('Kamu memilih kabur!'),nl,
     write('Skill issue.'),nl,!.
 
+heal:-
+    pokeCenter(PokeCenterX,PokeCenterY,HealLeft),
+    pemain(_,X,Y,Turn),
+    (
+        X = PokeCenterX,
+        Y = PokeCenterY,
+        playersPokemon(ListOfPlayersPokemon),
+        (
+            Turn1 is Turn - 1,
+            HealLeft > 0,
+            HealLeft1 is HealLeft - 1,
+            assertz(pemain(Nama,X,Y,Turn1)),
+            retract(pemain(Nama,X,Y,Turn)),
+            healPokemon(1.0,ListOfPlayersPokemon),
+            assertz(pokeCenter(PokeCenterX,PokeCenterY,HealLeft1)),
+            retract(pokeCenter(PokeCenterX,PokeCenterY,HealLeft)),
+            write('Seluruh Pokemon dalam deck telah dipulihkan!'),nl,
+            format('Sisa kesempatan untuk heal : ~w kali',[HealLeft1]),nl,
+            format('Move left: ~w~n', [Turn1])
+            cekTurn,!
+        ;
+            pemain(_,_,_,0),
+            finalBoss,!
+        ;
+
+            HealLeft = 0,
+            write('Kesempatan untuk heal sudah habis! Semoga beruntung!'),nl
+        )
+    ;
+        (X =\= PokeCenterX ; Y =\= PokeCenterY),
+        write('Kamu sedang tidak berada di PokeCenter!'),nl,
+        format('Sisa kesempatan untuk heal : ~w kali~n',[HealLeft])
+    ),
+    !.
+cekTurn:-
+    pemain(_,_,_,0),
+    finalBoss,!.
