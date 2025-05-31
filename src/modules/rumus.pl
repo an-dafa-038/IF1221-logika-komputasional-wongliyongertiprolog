@@ -1,15 +1,6 @@
 % rumus.pl
 % Berisi perhitungan damage, exp, naik level, dan efek evolusi
 
-
-% data pokemon yang aktif
-:- dynamic(species/2).          % species(PokemonID, Species)
-:- dynamic(exp/2).              % exp(PokemonID, Amount)
-:- dynamic(level/2).            % level(PokemonID, Level)
-:- dynamic(stats/4).            % stats(PokemonID, HP, Atk, Def)
-:- dynamic(skills/2).           % skills(ID, List_Skills)    
-
-
 % RUMUS DAMAGE
 
 % Damage = ((PowerSkill * ATK) / (DEF* 0.2)) * Modifier.
