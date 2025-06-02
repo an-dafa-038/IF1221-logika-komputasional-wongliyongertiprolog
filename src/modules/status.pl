@@ -88,6 +88,6 @@ status_action(ID, heal) :-
     retract(stats(ID, HP, Atk, Def)),
     assertz(stats(ID, NewHP, Atk, Def)),
     id_to_name(ID, Name),
-    format('~w memulihkan ~d HP!~n', [Name, HealAmt]).
+    format('~w pulih ~d HP dan tertidur selama 1 turn~n', [Name, HealAmt]).
 
 status_action(_, none).
