@@ -6,7 +6,7 @@
 
 :- include('src/modules/skill.pl').
 
-% Helper: Ubah ID → Nama Spesies (capitalize huruf pertama)
+% Helper: Ubah ID → Nama Spesies
 id_to_name(ID, NameCap) :-
     species(ID, Species),
     atom_chars(Species, [H|T]),
