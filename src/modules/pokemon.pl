@@ -3,7 +3,7 @@
 
 :- dynamic(player_party/1).     % player_party([ListOfPokemon])
 :- dynamic(id_counter/1).       % id_counter(N) : counter untuk generate ID
-:- dynamic(playersPokemon/1).
+:- dynamic(playersPokemon/1).   % playersPokemon([ListOfPlayersPokemon]) List  ID pokemon yang dimiliki player (party dan bag)
 % data pokemon yang aktif
 :- dynamic(species/2).          % species(PokemonID, Species)
 :- dynamic(exp/2).              % exp(PokemonID, Amount)

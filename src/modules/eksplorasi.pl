@@ -182,7 +182,7 @@ heal:-
             retract(pokeCenter(PokeCenterX,PokeCenterY,HealLeft)),
             write('Seluruh Pokemon dalam deck telah dipulihkan!'),nl,
             format('Sisa kesempatan untuk heal : ~w kali',[HealLeft1]),nl,
-            format('Move left: ~w~n', [Turn1])
+            format('Move left: ~w~n', [Turn1]),
             cekTurn,!
         ;
             pemain(_,_,_,0),
@@ -201,3 +201,6 @@ heal:-
 cekTurn:-
     pemain(_,_,_,0),
     finalBoss,!.
+cekTurn:-
+    pemain(_,_,_,Turn),
+    Turn > 0,!.

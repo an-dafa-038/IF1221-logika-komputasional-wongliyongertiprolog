@@ -6,3 +6,4 @@
 :- include('./modules/initPeta.pl').
 :- include('./modules/eksplorasi.pl').
 :- include('./modules/wildPokemon.pl').
+:- include('./modules/tangkap.pl').
