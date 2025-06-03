@@ -28,7 +28,7 @@ apply_status(_, none).
 tick_status_effects :-
     forall(status_effect(ID, Effect, TurnLeft, Action),
         (
-            status_action(ID, Action),
+            status_action(ID, Action, TurnLeft),
             NewTurn is TurnLeft - 1,
             retract(status_effect(ID, Effect, TurnLeft, Action)),
             (NewTurn > 0 ->
@@ -41,7 +41,7 @@ tick_status_effects :-
     ).
 
 % Efek-efek status aktif
-status_action(ID, hp_minus_3) :-
+status_action(ID, hp_minus_3,TurnLeft) :-
     stats(ID, HP, Atk, Def),
     NewHP is max(0, HP - 3),
     retract(stats(ID, HP, Atk, Def)),
@@ -49,7 +49,7 @@ status_action(ID, hp_minus_3) :-
     id_to_name(ID, Name),
     format('~w kehilangan 3 HP karena burn.~n', [Name]).
 
-status_action(ID, hp_minus_5) :-
+status_action(ID, hp_minus_5, TurnLeft) :-
     stats(ID, HP, Atk, Def),
     NewHP is max(0, HP - 5),
     retract(stats(ID, HP, Atk, Def)),
@@ -57,7 +57,7 @@ status_action(ID, hp_minus_5) :-
     id_to_name(ID, Name),
     format('~w kehilangan 5 HP karena burn parah.~n', [Name]).
 
-status_action(ID, atk_minus_3) :-
+status_action(ID, atk_minus_3, TurnLeft) :-
     stats(ID, HP, Atk, Def),
     NewAtk is max(0, Atk - 3),
     retract(stats(ID, HP, Atk, Def)),
@@ -65,21 +65,22 @@ status_action(ID, atk_minus_3) :-
     id_to_name(ID, Name),
     format('ATK ~w menurun sebesar 3 poin karena efek skill.~n', [Name]).
 
-status_action(ID, fail_chance_20) :-
+status_action(ID, fail_chance_20, TurnLeft) :-
     random(1, 6, N),
     id_to_name(ID, Name),
-    (N =:= 1 ->
+    (   N =:= 1,
+        TurnLeft mod 2 /= 0 ->
         format('~w gagal menyerang karena paralyze!~n', [Name]), fail
     ; true).
 
-status_action(ID, skip_20) :-
+status_action(ID, skip_20, TurnLeft) :-
     random(1, 6, N),
     id_to_name(ID, Name),
     (N =:= 1 ->
         format('~w bingung dan gagal bergerak!~n', [Name]), fail
     ; true).
 
-status_action(ID, heal) :-
+status_action(ID, heal,TurnLeft) :-
     stats(ID, HP, Atk, Def),
     level(ID, Lvl),
     MaxHP is 35 + Lvl * 2,  % asumsi perhitungan MaxHP
@@ -90,4 +91,8 @@ status_action(ID, heal) :-
     id_to_name(ID, Name),
     format('~w memulihkan ~d HP!~n', [Name, HealAmt]).
 
+status_action(ID, tidur,TurnLeft):-
+    id_to_name(ID, Name),
+    format('sst... ~w sedang tidur nyenyak...~n', [Name]), fail.
+    
 status_action(_, none).
