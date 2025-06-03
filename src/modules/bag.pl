@@ -36,7 +36,7 @@ showBag :-
     CellW = 12, 
     showBagRows(1, Cols, Rows, CellW),
     draw_horizontal_line(Cols, CellW),
-    write('=================================================================='), nl.
+    write('=================================================================='), nl, !.
 
 showBagRows(N, _, _, _) :-
     N > 40, !.
@@ -94,7 +94,7 @@ addItem(_) :-
     write('Tas penuh! Tidak ada slot kosong untuk menambahkan item.'), nl.
 
 % Menghapus item di slot tertentu
-removeItem(N) :-
+removeItem(N) :-                  % N untuk slot kosong
     between(1, 40, N),
     retract(slot(N, _)),
     assertz(slot(N, empty)),
@@ -110,3 +110,7 @@ find_empty_slot(N) :-
     between(1, 40, N),
     slot(N, empty), !.
 
+% Untuk mencari slot pokeball kosong
+find_empty_pokeball(N) :-
+    between(1, 40, N),
+    slot(N, pokeball(empty)), !.
