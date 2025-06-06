@@ -69,7 +69,7 @@ create_pokemon_starter(Species, ID) :-
 
 % Filter skill sesuai level pokemon, hanya skill dengan Req_Level =< Level yang masuk
 filter_skills_by_level(_, [], []).
-filter_skills_by_level(Level, [skill(Req_Level, Skill)|T], [skill(Req_Level, Skill)|Filtered]) :-
+filter_skills_by_level(Level, [skill(Req_Level, Skill)|T], [Skill|Filtered]) :-
     Req_Level =< Level,
     filter_skills_by_level(Level, T, Filtered).
 filter_skills_by_level(Level, [skill(Req_Level, _)|T], Filtered) :-

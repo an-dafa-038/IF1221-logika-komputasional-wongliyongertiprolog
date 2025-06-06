@@ -4,7 +4,6 @@
 :- dynamic(in_battle/0).
 :- dynamic(cooldown/3). % cooldown(PokeID, SkillName, TurnLeft)
 
-:- include('status.pl').
 init_enemy :-
     pemain(_,X,Y,_),
     pokemonPositions(ID,X,Y),
@@ -25,20 +24,25 @@ pilih_pokemon :-
     write('Pilih nomor pokemon untuk bertarung:'), nl,
     print_party(Party,1),
     read(Index),
-    nth1(Index, Party, ID),
     (
-        is_alive(ID),
+        nth1(Index, Party, ID),
+        (
+            is_alive(ID),
         retractall(current_pokemon(_)),
         assertz(current_pokemon(ID)),
         species(ID,Name),
-        format('Kamu memilih ~w sebagai Pokémon utama.~n', [Name]),
+        format('Kamu memilih ~w sebagai Pokemon utama.~n', [Name]),
         battle_loop
-    ; 
-        write('Pilihan tidak valid atau Pokémon sudah meninggal.'), nl,
+        ;
+        write('Pokemon sudah meninggal, silakan pilih pokemon lain.'), nl,
+        pilih_pokemon
+        )
+    ;
+        write('Input tidak valid, coba lagi.'), nl,
         pilih_pokemon
     ).
 
-print_party([]).
+print_party([],_).
 print_party([H|T],Index) :-
     stats(H, HP,_,_),
     species(H,Name),
@@ -60,7 +64,7 @@ reset_after_battle :-
             retract(stats(ID, HP, _, _)),
             assertz(stats(ID, HP, ATK, DEF))
         )
-    ).
+    ),
     retractall(in_battle),
     retractall(current_pokemon(_)),
     retractall(pokemon_enemy(_)),
@@ -68,11 +72,12 @@ reset_after_battle :-
     retractall(cooldown(_,_,_)).
 
 battle_loop :-
-    in_battle,
+    \+ in_battle, !.
+
+battle_loop :-
     player_action,
     enemy_action,
     battle_loop.
-
 
 reduce_cooldowns(ID) :-
     findall((ID, Name, T), cooldown(ID, Name, T), Cooldowns),
@@ -87,13 +92,14 @@ reduce_cooldowns(ID) :-
 base_stats(ID,HP,ATK,DEF):-
     species(ID,Species),
     level(ID,Level),
-    pokemon_data(Species, _, MaxHPLev1,MaxAtkLev1,MaxDefLev1,_),
-    MaxHP is MaxHPLev1 + 2 * (Level-1),
-    MaxAtk is MaxAtkLev1 + 1 * (Level-1),
-    MaxDef is MaxDefLev1 + 1 * (Level-1).
+    pokemon_data(Species, _,_, MaxHPLev1,MaxAtkLev1,MaxDefLev1,_),
+    HP is MaxHPLev1 + 2 * (Level-1),
+    ATK is MaxAtkLev1 + 1 *  (Level-1),
+    DEF is MaxDefLev1 + 1 * (Level-1).
 
 end_battle :-
-    reset_after_battle.
+    reset_after_battle,
+    write('Pertarungan telah berakhir...'), nl.
 
 change_pokemon :-
     player_party(Party),
@@ -116,17 +122,16 @@ filter_alive([_|T], R) :-
     filter_alive(T, R).
 
 gain_exp_after_battle(PlayerID, EnemyID) :-
-    species(EnemyID, EnemySpecies),
-    pokemon_data(EnemySpecies, _, Rarity, _, _, _, _),
+    rarity(EnemyID, EnemyRarity),
     level(EnemyID, EnemyLevel),
-    exp_gain_calculation(Rarity, EnemyLevel, GainedExp),
+    exp_gain_calculation(EnemyRarity, EnemyLevel, GainedExp),
     id_to_name(PlayerID, Name),
     format('~w mendapat ~d EXP!~n', [Name, GainedExp]),
 
-    (exp(PlayerID, CurrentExp) -> true ; CurrentExp = 0),
+    exp(PlayerID, CurrentExp),
     NewTotalExp is CurrentExp + GainedExp,
-    level(PlayerID, CurrentLevel),
-    exp_level_up(Rarity, CurrentLevel, NeededExp),
+    retract(exp(PlayerID, CurrentExp)),
+    assertz(exp(PlayerID, NewTotalExp)),
 
     check_exp_level_up(PlayerID).
 
@@ -147,13 +152,19 @@ check_exp_level_up(ID) :-
     ).
 
 gain_exp_after_battle_all(EnemyID) :-
-    pokemon_party(Party),
-    maplist(gain_exp_for_id(EnemyID), Party).
+    player_party(Party),
+    forall(member(PlayerID, Party),
+        gain_exp_after_battle(PlayerID, EnemyID)
+    ).
 
 check_faint(ID) :-
     stats(ID, HP, _, _),
-    HP =< 0,
-    handle_faint(ID).
+    (
+        HP =< 0,
+        handle_faint(ID)
+        ;
+        true
+    ).
 
 % Penanganan saat Pokémon pingsan
 handle_faint(ID) :-
@@ -161,8 +172,63 @@ handle_faint(ID) :-
     id_to_name(ID, Name),
     format('~w telah meninggal :(~n', [Name]),
     change_pokemon.  % Ganti jika player
+
 handle_faint(ID) :-
     pokemon_enemy(ID), !,
     id_to_name(ID, Name),
     format('~w dikalahkan! ~n', [Name]),
+    gain_exp_after_battle_all(ID),
+    format('Apakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
+    read(Pilihan),
+    (
+        Pilihan = 'y', 
+        tangkap_battle 
+    ; 
+        true
+    ),
+    pokemonPositions(ID,X,Y),
+    retract(pokemonPositions(ID,X,Y)),
+    (
+        commonPokemonPos(Pos),
+        member((X,Y),Pos),
+        delete(Pos, (X,Y), Rest),
+        retract(commonPokemonPos(Pos)),
+        assertz(commonPokemonPos(Rest))
+        ;
+        !
+    ),
     end_battle.
+
+tangkap_battle :-
+    pemain(_,X,Y, _),
+    pokemonPositions(ID,X,Y),
+    rarity(ID, Rarity),
+    (
+        Rarity = 'common',
+        random(0,35,Rate),
+        Chance is Rate + 40
+    ;
+        Rarity = 'rare',
+        random(0,35,Rate),
+        Chance is Rate + 30
+    ;   
+        Rarity = 'epic',
+        random(0,35,Rate),
+        Chance is Rate + 25
+    ;
+        Rarity = 'legendary',
+        random(0,35,Rate),
+        Chance is Rate + 20 
+    ),
+    format('Hasil catch rate: ~w~n',[Chance]),
+    (
+        Chance > 50,
+        write('Kamu berhasil menangkap pokemon!'),
+        playersPokemon(ListOfPlayersPokemon),
+        append(ListOfPlayersPokemon, [ID], NewList),
+        retract(playersPokemon(ListOfPlayersPokemon)),
+        assertz(playersPokemon(NewList))
+    ;
+        Chance =< 50,
+        write('Kamu gagal menangkap pokemon!'), nl
+    ).

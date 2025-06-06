@@ -4,13 +4,11 @@
 :- dynamic(status_effect/4).
 % status_effect(ID, Effect, TurnLeft, ActionType)
 
-:- include('src/modules/skill.pl').
-
 % Helper: Ubah ID → Nama Spesies
 id_to_name(ID, NameCap) :-
     species(ID, Species),
     atom_chars(Species, [H|T]),
-    upcase_atom(H, HCap),
+    lower_upper(H, HCap),
     atom_chars(NameCap, [HCap|T]).
 
 % Terapkan status efek ke Pokémon
@@ -41,7 +39,7 @@ tick_status_effects :-
     ).
 
 % Efek-efek status aktif
-status_action(ID, hp_minus_3,TurnLeft) :-
+status_action(ID, hp_minus_3, _TurnLeft) :-
     stats(ID, HP, Atk, Def),
     NewHP is max(0, HP - 3),
     retract(stats(ID, HP, Atk, Def)),
@@ -49,7 +47,7 @@ status_action(ID, hp_minus_3,TurnLeft) :-
     id_to_name(ID, Name),
     format('~w kehilangan 3 HP karena burn.~n', [Name]).
 
-status_action(ID, hp_minus_5, TurnLeft) :-
+status_action(ID, hp_minus_5, _TurnLeft) :-
     stats(ID, HP, Atk, Def),
     NewHP is max(0, HP - 5),
     retract(stats(ID, HP, Atk, Def)),
@@ -57,7 +55,7 @@ status_action(ID, hp_minus_5, TurnLeft) :-
     id_to_name(ID, Name),
     format('~w kehilangan 5 HP karena burn parah.~n', [Name]).
 
-status_action(ID, atk_minus_3, TurnLeft) :-
+status_action(ID, atk_minus_3, _TurnLeft) :-
     stats(ID, HP, Atk, Def),
     NewAtk is max(0, Atk - 3),
     retract(stats(ID, HP, Atk, Def)),
@@ -69,18 +67,18 @@ status_action(ID, fail_chance_20, TurnLeft) :-
     random(1, 6, N),
     id_to_name(ID, Name),
     (   N =:= 1,
-        TurnLeft mod 2 /= 0 ->
+        TurnLeft mod 2 =\= 0 ->
         format('~w gagal menyerang karena paralyze!~n', [Name]), fail
     ; true).
 
-status_action(ID, skip_20, TurnLeft) :-
+status_action(ID, skip_20, _TurnLeft) :-
     random(1, 6, N),
     id_to_name(ID, Name),
     (N =:= 1 ->
         format('~w bingung dan gagal bergerak!~n', [Name]), fail
     ; true).
 
-status_action(ID, heal,TurnLeft) :-
+status_action(ID, heal, _TurnLeft) :-
     stats(ID, HP, Atk, Def),
     level(ID, Lvl),
     MaxHP is 35 + Lvl * 2,  % asumsi perhitungan MaxHP
@@ -91,7 +89,7 @@ status_action(ID, heal,TurnLeft) :-
     id_to_name(ID, Name),
     format('~w pulih ~d HP dan tertidur selama 1 turn~n', [Name, HealAmt]).
 
-status_action(ID, tidur,TurnLeft):-
+status_action(ID, tidur, _TurnLeft):-
     id_to_name(ID, Name),
     format('sst... ~w sedang tidur nyenyak...~n', [Name]), fail.
     

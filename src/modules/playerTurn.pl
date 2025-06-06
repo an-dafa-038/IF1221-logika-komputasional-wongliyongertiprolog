@@ -1,4 +1,8 @@
-player_action:-    
+player_action :-
+    \+ in_battle,
+    !.
+
+player_action:-
     current_pokemon(PokeID),
     tick_status_effects,
     check_faint(PokeID),
@@ -9,14 +13,17 @@ player_action:-
     write('- defend'), nl,
     write('- skill(<indeks-skill>)'), nl,
 
+    call_action.
+
+call_action:-
     read(Action),
     functor(Action, ActionType, _),
-    ( 
+    (
         member(ActionType, [attack, defend, skill]),
-        call(Action),
-    ;   
+        call(Action)
+    ;
         write('Aksi tidak valid, coba lagi.'), nl,
-        player_action
+        call_action
     ).
 
 attack :-
@@ -42,7 +49,7 @@ attack :-
     format('HP ~w tersisa: ~w/~w.~n', [EnemyName, NewHP, MaxHP]),
     nl,
     check_faint(EnemyID),
-    write('(Giliran monster lawan...)'), nl.
+    (in_battle, write('(Giliran monster lawan...)'), nl ; true).
 
 defend :-
     in_battle,
@@ -59,13 +66,14 @@ defend :-
 skill(Index) :-
     in_battle,
     current_pokemon(PokeID),
-    species(PokeID, PokeName),
     skills(PokeID, SkillList),
     length(SkillList, Len),
     (
         Index > Len ; Index < 1
     ),
-    write('Skill tidak tersedia.'), nl, !.
+    write('Skill tidak tersedia.'), nl, 
+    write('Silakan coba aksi lain.'), nl,
+    call_action, !.
 
 skill(Index) :-
     in_battle,
@@ -74,7 +82,9 @@ skill(Index) :-
     nth1(Index, SkillList, SkillName),
     cooldown(PokeID, SkillName, T),
     T > 0,
-    format('Skill "~w" sedang cooldown selama ~w turn lagi.~n', [SkillName, T]), !.
+    format('Skill "~w" sedang cooldown selama ~w turn lagi.~n', [SkillName, T]),
+    write('Silakan coba aksi lain.'),
+    call_action, !.
 
 skill(Index) :-
     in_battle,
@@ -88,6 +98,7 @@ skill(Index) :-
     pokemon_enemy(EnemyID),
     stats(EnemyID, _, _, Def),
     type(EnemyID, TargetType),
+    species(EnemyID,EnemyName),
 
     damage_calculation(Power, Atk, Def, SkillType, TargetType, Damage),
     deal_damage(EnemyID, Damage),
@@ -96,10 +107,10 @@ skill(Index) :-
     (
         Effect = heal,
         apply_status(PokeID, Effect),
-        assertz(status_effect(PokeID, heal, 1, tidur)),
+        assertz(status_effect(PokeID, heal, 1, tidur))
     ;
         format('~w menghasilkan damage sebesar ~w.~n', [PokeName, Damage]),
-        apply_status(EnemyID, Effect),
+        apply_status(EnemyID, Effect)
     ),
 
     assertz(cooldown(PokeID, SkillName, Cooldown)),
@@ -109,4 +120,4 @@ skill(Index) :-
     format('HP ~w tersisa: ~w/~w.~n', [EnemyName, NewHP, MaxHP]),
     nl,
     check_faint(EnemyID),
-    write('(Giliran monster lawan...)'), nl.
+    (in_battle, write('(Giliran monster lawan...)'), nl ; true).

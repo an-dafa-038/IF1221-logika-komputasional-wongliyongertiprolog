@@ -1,23 +1,24 @@
-:- include('battle.pl').
+enemy_action :-
+    \+ in_battle,
+    !.
 
 enemy_action :-
     pokemon_enemy(EnemyID),
-    stats(EnemyID, HP, Atk, _),
     tick_status_effects,
     check_faint(EnemyID),
     reduce_cooldowns(EnemyID),
     random(0,101,R),
     (
-        R <= 25,
+        R =< 25,
         enemy_attack
         ;
-        R <= 50,
-        enemy_defense
+        R =< 50,
+        enemy_defend
         ;
-        R <= 75,
+        R =< 75,
         try_enemy_skill(1)
         ;
-        R <= 100,
+        R =< 100,
         try_enemy_skill(2)
     ).
 
@@ -84,6 +85,7 @@ enemy_skill(Index) :-
     current_pokemon(EnemyID),
     stats(EnemyID, _, _, Def),
     type(EnemyID, TargetType),
+    species(EnemyID,EnemyName),
 
     damage_calculation(Power, Atk, Def, SkillType, TargetType, Damage),
     deal_damage(EnemyID, Damage),
@@ -92,10 +94,10 @@ enemy_skill(Index) :-
     (
         Effect = heal,
         apply_status(PokeID, Effect),
-        assertz(status_effect(PokeID, heal, 1, tidur)),
+        assertz(status_effect(PokeID, heal, 1, tidur))
     ;
         format('~w menghasilkan damage sebesar ~w.~n', [PokeName, Damage]),
-        apply_status(EnemyID, Effect),
+        apply_status(EnemyID, Effect)
     ),
 
     assertz(cooldown(PokeID, SkillName, Cooldown)),
