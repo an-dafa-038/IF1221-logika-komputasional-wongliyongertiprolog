@@ -141,11 +141,14 @@ check_exp_level_up(ID) :-
     rarity(ID, Rarity),
     exp_level_up(Rarity, Level, NeededExp),
     (
-        Exp >= NeededExp ->
+        Exp >= NeededExp,
             NewExp is Exp - NeededExp,
             retract(exp(ID, Exp)),
             assertz(exp(ID, NewExp)),
             level_up(ID),
+            species(ID, Name),
+            NewLevel is Level + 1,
+            format('~w naik ke level ~d!~n', [Name, NewLevel]),
             check_exp_level_up(ID)  % Cek lagi, bisa jadi naik lebih dari 1 level
         ;
             true
