@@ -9,3 +9,6 @@
 :- include('./modules/eksplorasi.pl').
 :- include('./modules/wildPokemon.pl').
 :- include('./modules/tangkap.pl').
+:- include('./modules/bag.pl').
+:- include('./modules/ui.pl').
+:- initialization(initMainMenu).

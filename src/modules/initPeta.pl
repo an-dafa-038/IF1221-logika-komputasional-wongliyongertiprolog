@@ -14,7 +14,8 @@ initMap :-
     assertz(pokeCenter(PokeCenterX,PokeCenterY,2)),
     generate_wild_pokemon(19, 0, GrassPositions, Common_Pokemon_Pos),
     draw_scaled_grid(8, 3, 9, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY,PokeCenterX,PokeCenterY),
-    draw_horizontal_line(8, 9),!.
+    draw_horizontal_line(8, 9),
+    write('Ketik help. untuk melihat perintah yang bisa dijalankan!'),nl,!.
 showMap :-
     nl,
     pemain(_,PlayerX,PlayerY,Turn),
@@ -23,7 +24,7 @@ showMap :-
     commonPokemonPos(Common_Pokemon_Pos),
     pokeCenter(PokeCenterX,PokeCenterY,_),
     draw_scaled_grid(8, 3, 9, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY,PokeCenterX,PokeCenterY),
-    draw_horizontal_line(8, 9),!.
+    draw_horizontal_line(8, 9), write('Ketik help. untuk melihat perintah yang bisa dijalankan!'),nl,!.
 % Generate positions (same as before)
 generate_all_positions(PosList, PlayerX, PlayerY) :-
     findall((X,Y), (between(0,7,X), between(0,7,Y), (X =\= PlayerX ; Y =\= PlayerY)), PosList).

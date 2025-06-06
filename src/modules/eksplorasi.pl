@@ -1,4 +1,6 @@
+:- dynamic(phase/1).
 moveUp :-
+    phase(exploring),
     nl,
     pemain(Nama,X,Y,Turn),
     (
@@ -22,6 +24,7 @@ moveUp :-
         !
     ).
 moveRight :-
+    phase(exploring),
     nl,
     pemain(Nama,X,Y,Turn),
     (
@@ -45,6 +48,7 @@ moveRight :-
         !
     ).
 moveDown :-
+    phase(exploring),
     pemain(Nama,X,Y,Turn),
     nl,
     (
@@ -68,6 +72,7 @@ moveDown :-
     !
     ).
 moveLeft :-
+    phase(exploring),    
     nl,
     pemain(Nama,X,Y,Turn),
     (
@@ -156,14 +161,27 @@ checkpos(X,Y):-
 pilih(1):-
     write('Persiapkan dirimu!'),nl,
     write('Pertarungan yang epik baru saja dimulai!'),nl,
-    bertarung,!.
+    retract(phase(exploring)),
+    assertz(phase(battling)),
+    bertarung,
+    retract(phase(battling)),
+    assertz(phase(exploring)),
+    !.
 pilih(2):-
     write('Kamu memilih menangkap pokemon'),nl,
     tangkap,!.
 pilih(3):-
     write('Kamu memilih kabur!'),nl,
     write('Skill issue.'),nl,!.
-
+pilih(_):-
+    write('Perintah tidak valid!'),nl,
+    write('Pilih opsi:'),nl,
+    write('1. Bertarung.'),nl,
+    write('2. Tangkap.'),nl,
+    write('3. Kabur (noob)'),nl,
+    read(Pilihan),
+    nl,
+    pilih(Pilihan).
 heal:-
     pokeCenter(PokeCenterX,PokeCenterY,HealLeft),
     pemain(_,X,Y,Turn),

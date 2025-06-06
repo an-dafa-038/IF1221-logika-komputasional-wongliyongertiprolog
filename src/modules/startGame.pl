@@ -1,11 +1,18 @@
 % Rule untuk mereset state game
 resetGame :-
+    (
+        phase(_),
+        initMainMenu
+    ;
+        \+ phase(_)
+    ),
     retractall(pemain(_, _, _, _)),
     retractall(slot(_, _)),
     retractall(party(_, _)),
     retractall(grassPos(_)),
     retractall(commonPokemonPos(_)),
-    retractall(pokeCenter(_, _, _)).
+    retractall(phase(_)),
+    retractall(pokeCenter(_, _, _)), !.
 
 startGame :-
     resetGame,
@@ -13,4 +20,4 @@ startGame :-
     initBag,
     initParty,
     set_pokemon_starter,
-    initMap, !.
+    initMap, assertz(phase(exploring)), !.

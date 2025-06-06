@@ -23,14 +23,14 @@ pokemon_data(snorlax, epic, normal, 70, 30, 20, [skill(1,tackle), skill(5,rest)]
 pokemon_data(articuno, legendary, ice, 60, 28, 35, [skill(1,gust), skill(5,iceShard)]).
 
 % List starter pokemon yang bisa dipilih random
-starter_list([charmander, squirtle, pidgey]).
+pokemon_starter_list([charmander, squirtle, pidgey]).
 
 % Counter untuk generate unique ID setiap pokemon baru dibuat
 id_counter(1).
 
-% Pilih 2 starter pokemon random dari starter_list tanpa duplikat
+% Pilih 2 starter pokemon random dari pokemon_starter_list tanpa duplikat
 generate_random_starter(S1, S2) :-
-    starter_list(List),
+    pokemon_starter_list(List),
     random(0, 3, Index1),           % Pilih index pertama 0..2
     nth0(Index1, List, S1),         % Ambil pokemon di index pertama
     remove_index(Index1, List, List1), % Hapus pokemon pertama dari list
