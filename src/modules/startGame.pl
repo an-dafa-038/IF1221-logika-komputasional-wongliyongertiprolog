@@ -11,5 +11,6 @@ startGame :-
     resetGame,
     input_pemain,
     initBag,
+    initParty,
     set_pokemon_starter,
     initMap, !.

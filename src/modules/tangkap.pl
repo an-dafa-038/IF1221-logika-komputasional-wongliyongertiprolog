@@ -22,12 +22,10 @@ tangkap :-
     format('Hasil catch rate: ~w~n',[Chance]),
     (
         Chance > 50,
-        write('Kamu berhasil menangkap pokemon!'),
+        write('Kamu berhasil menangkap pokemon!'), nl, 
         retract(pokemonPositions(ID,X,Y)),
-        playersPokemon(ListOfPlayersPokemon),
-        append(ListOfPlayersPokemon, [ID], NewList),
-        retract(playersPokemon(ListOfPlayersPokemon)),
-        assertz(playersPokemon(NewList)),
+        store_pokemon_to_bag(ID), 
+        add_to_party(ID),
 
         (
             commonPokemonPos(Pos),

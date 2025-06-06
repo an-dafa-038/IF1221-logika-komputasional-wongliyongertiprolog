@@ -1,9 +1,9 @@
 % bag.pl
 :- dynamic(slot/2).              % slot(Index, Item)
 
-% ========== %
-% INIT TAS   %
-% ========== %
+% ========= %
+% INIT TAS  %
+% ========= %
 
 initBag :-
     initSlots(1),
@@ -17,9 +17,9 @@ initSlots(N) :-
     N1 is N + 1,
     initSlots(N1).
 
-% ================ %
-% TAMPILAN TAS     %
-% ================ %
+% ============ %
+% TAMPILAN TAS %
+% ============ %
 
 showBag :-
     nl,
@@ -121,3 +121,14 @@ format_species_display(Name, Level, Display) :-
     atom_concat(Name, ' (', Temp1),
     atom_concat(Temp1, LvlAtom, Temp2),
     atom_concat(Temp2, ')', Display).
+
+
+% for debugging purpose only
+showPlayersPokemon :-
+    playersPokemon(List),
+    write('Semua Pokemon milik pemain:'), nl,
+    forall(member(ID, List),
+        (species(ID, Name), level(ID, Level),
+         format('- ~w (Lv. ~w)~n', [Name, Level])
+        )
+    ).
