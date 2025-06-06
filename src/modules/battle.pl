@@ -4,6 +4,9 @@
 :- dynamic(in_battle/0).
 :- dynamic(cooldown/3). % cooldown(PokeID, SkillName, TurnLeft)
 
+:- include('playerTurn.pl').
+:- include('status.pl').
+
 init_enemy :-
     pemain(_,X,Y,_),
     pokemonPositions(ID,X,Y),
