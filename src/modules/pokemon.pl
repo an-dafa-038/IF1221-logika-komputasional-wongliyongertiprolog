@@ -84,5 +84,8 @@ set_pokemon_starter :-
     create_pokemon_starter(Species1, ID1),
     create_pokemon_starter(Species2, ID2),
     assertz(player_party([ID1, ID2])), % Simpan list ID pokemon ke party pemain
-    assertz(playersPokemon([ID1,ID2])),
-    format('Kamu mendapatkan ~w dan ~w sebagai starter!~n', [Species1, Species2]).
+    format('Kamu mendapatkan ~w dan ~w sebagai starter!~n', [Species1, Species2]),
+    store_pokemon_to_bag(ID1),
+    store_pokemon_to_bag(ID2),
+    add_to_party(ID1),
+    add_to_party(ID2).

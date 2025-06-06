@@ -1,89 +1,70 @@
 % bag.pl
-% Fakta dan rule terkait Tas 
+:- dynamic(slot/2).              % slot(Index, Item)
 
-:- dynamic(slot/2).
-:- dynamic(initBag/0).
+% ========= %
+% INIT TAS  %
+% ========= %
 
-
-% ======== %
-% INIT BAG %
-% ======== %
-
-% Inisialisasi tas: 40 slot, 20 diisi pokeball kosong
 initBag :-
-    \+ slot(_, _),
     initSlots(1),
+    assertz(playersPokemon([])),
     write('Tas berhasil diinisialisasi dengan 20 pokeball kosong.'), nl.
 
-% Mengisi slot 1-20 dengan pokeball kosong, sisanya kosong
-initSlots(41) :- !. % Selesai di slot ke 41
+initSlots(41) :- !.
 initSlots(N) :-
     (N =< 20 -> assertz(slot(N, pokeball(empty)))
     ; assertz(slot(N, empty))),
     N1 is N + 1,
     initSlots(N1).
 
-
 % ============ %
 % TAMPILAN TAS %
 % ============ %
 
-% Menampilkan tas dalam bentuk tabel
 showBag :-
-    write('============================ Isi Tas ============================='), nl,
-    Cols = 5,
-    Rows = 8,
-    CellW = 12, 
-    showBagRows(1, Cols, Rows, CellW),
+    nl,
+    write('=========================================== ISI TAS ============================================'), nl,
+    draw_horizontal_line(5, 18),
+    draw_scaled_bag(8, 5, 18),
+    write('================================================================================================'), nl, !.
+
+% Gambar tas dalam bentuk grid
+draw_scaled_bag(Rows, Cols, CellW) :-
+    draw_bag_grid(Rows, Cols, CellW, 1).
+
+draw_bag_grid(0, _, _, _) :- !.
+draw_bag_grid(R, Cols, CellW, StartIndex) :-
+    draw_bag_line(Cols, CellW, StartIndex),
     draw_horizontal_line(Cols, CellW),
-    write('=================================================================='), nl, !.
+    R1 is R - 1,
+    NextIndex is StartIndex + Cols,
+    draw_bag_grid(R1, Cols, CellW, NextIndex).
 
-showBagRows(N, _, _, _) :-
-    N > 40, !.
-showBagRows(N, Cols, Rows, CellW) :-
-    draw_horizontal_line(Cols, CellW),
-    draw_row(N, Cols, CellW),
-    N1 is N + Cols,
-    showBagRows(N1, Cols, Rows, CellW).
-
-
-draw_row(Start, Cols, CellW) :-
+draw_bag_line(0, _, _) :- write('|'), nl.
+draw_bag_line(Cols, CellW, Index) :-
     write('|'),
-    draw_cells(Start, Cols, CellW),
-    nl.
-
-draw_cells(_, 0, _) :- !.
-draw_cells(N, Cols, CellW) :-
-    (slot(N, Item) -> format_cell(Item, Cell)
-    ; Cell = ' '),
-    write(' '), write(Cell),
-    pad_right(Cell, CellW - 1),
-    write('|'),
-    N1 is N + 1,
-    Cols1 is Cols - 1,
-    draw_cells(N1, Cols1, CellW).
-
-% Format item agar lebih ringkas
-format_cell(pokeball(filled), 'Pokeball*').
-format_cell(pokeball(empty), 'Pokeball').
-format_cell(tools(Name), ToolLabel) :-
-    atom_concat('Tool:', Name, ToolLabel).
-format_cell(empty, 'Empty').
-format_cell(_, '?').
+    ( slot(Index, pokeball(empty)) ->
+        write_centered('Pokeball', CellW)
+    ; slot(Index, pokeball(ID)) ->
+    ( species(ID, Name), level(ID, Level) ->
+        format_species_display(Name, Level, Display)
+    ; Display = ID  % fallback kalau species nggak ketemu
+    ),
+    write_centered(Display, CellW)
+    ; slot(Index, tools(Tool)) ->
+        write_centered(Tool, CellW)
+    ; 
+        write_centered(' ', CellW)
+    ),
+    NextCol is Cols - 1,
+    NextIndex is Index + 1,
+    draw_bag_line(NextCol, CellW, NextIndex).
 
 
-% Mengisi sisa spasi setelah isi cell agar tampak rapi 
-pad_right(Text, Width) :-
-    atom_length(Text, Len),
-    Spaces is max(0, Width - Len),
-    draw_n_chars(' ', Spaces).
+% =================== %
+% OPERASI DASAR TAS   %
+% =================== %
 
-
-% ==================== %
-% OPERASI TAS TAMBAHAM %
-% ==================== %
-
-% Tambah item ke slot empty
 addItem(Item) :-
     find_empty_slot(N),
     retract(slot(N, empty)),
@@ -93,24 +74,61 @@ addItem(Item) :-
 addItem(_) :-
     write('Tas penuh! Tidak ada slot kosong untuk menambahkan item.'), nl.
 
-% Menghapus item di slot tertentu
-removeItem(N) :-                  % N untuk slot kosong
+removeItem(N) :-
     between(1, 40, N),
-    retract(slot(N, _)),
+    slot(N, Item),
+    Item \= empty,
+    retract(slot(N, Item)),
     assertz(slot(N, empty)),
-    format('Item di slot ~d telah dihapus!~n', [N]).
+    format('Item di slot ~d telah dihapus!~n', [N]), !.
 
-% Ambil item di slot tertentu
+removeItem(N) :-
+    format('Slot ~d sudah kosong atau tidak valid.~n', [N]).
+
 getSlot(N, Item) :-
     between(1, 40, N),
     slot(N, Item).
 
-% Cari slot kosong pertama
 find_empty_slot(N) :-
     between(1, 40, N),
     slot(N, empty), !.
 
-% Untuk mencari slot pokeball kosong
 find_empty_pokeball(N) :-
     between(1, 40, N),
     slot(N, pokeball(empty)), !.
+
+% Untuk menyimpan pokemon ke dalam pokeball
+store_pokemon_to_bag(ID) :-
+    find_empty_pokeball(Slot),
+    retract(slot(Slot, pokeball(empty))),
+    assertz(slot(Slot, pokeball(ID))),
+    playersPokemon(PList),
+    retract(playersPokemon(PList)),
+    assertz(playersPokemon([ID|PList])),
+    format('Pokemon ~w dimasukkan ke slot ~d dalam tas.~n', [ID, Slot]), !.
+
+store_pokemon_to_bag(ID) :-
+    format('Tidak ada slot kosong untuk menyimpan pokemon dengan ID ~w!~n', [ID]).
+
+
+% Untuk display pokemon di dalam tas
+format_species_display(Name, Level, Display) :-
+    % pastikan Level adalah atom
+    ( atom(Level) -> LvlAtom = Level
+    ; number(Level) -> number_codes(Level, Codes), atom_codes(LvlAtom, Codes)
+    ; LvlAtom = '???'  % fallback buat nilai aneh
+    ),
+    atom_concat(Name, ' (', Temp1),
+    atom_concat(Temp1, LvlAtom, Temp2),
+    atom_concat(Temp2, ')', Display).
+
+
+% for debugging purpose only
+showPlayersPokemon :-
+    playersPokemon(List),
+    write('Semua Pokemon milik pemain:'), nl,
+    forall(member(ID, List),
+        (species(ID, Name), level(ID, Level),
+         format('- ~w (Lv. ~w)~n', [Name, Level])
+        )
+    ).

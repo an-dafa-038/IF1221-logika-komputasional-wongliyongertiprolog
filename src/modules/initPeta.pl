@@ -110,11 +110,21 @@ draw_scaled_row_line(Row, Col, TotalCols, LineInCell, CellW, Marks, Common_Pokem
     draw_scaled_row_line(Row, C1, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, PlayerX, PlayerY,PokeCenterX,PokeCenterY).
 
 % Print centered content like '#', padded with spaces
-write_centered(Char, W) :-
-    Pad is (W - 1) // 2,
-    write_n_spaces(Pad),
-    write(Char),
-    write_n_spaces(W - Pad - 1).
+write_centered(Text, Width) :-
+    atom_length(Text, TextLen),
+    (TextLen > Width ->
+        atom_chars(Text, Chars),
+        length(Trimmed, Width),
+        append(Trimmed, _, Chars),
+        atom_chars(TrimmedText, Trimmed),
+        write(TrimmedText)  % <- gunakan langsung, tidak perlu CenteredText
+    ;
+        PadLeft is (Width - TextLen) // 2,
+        PadRight is Width - TextLen - PadLeft,
+        write_n_spaces(PadLeft),
+        write(Text),
+        write_n_spaces(PadRight)
+    ).
 
 write_n_spaces(N) :-
     draw_n_chars(' ', N).
