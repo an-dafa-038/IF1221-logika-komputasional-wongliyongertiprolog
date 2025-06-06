@@ -9,7 +9,9 @@
 :- dynamic(exp/2).              % exp(PokemonID, Amount)
 :- dynamic(level/2).            % level(PokemonID, Level)
 :- dynamic(stats/4).            % stats(PokemonID, HP, Atk, Def)
-:- dynamic(skills/2).           % skills(ID, List_Skills)           
+:- dynamic(skills/2).           % skills(ID, List_Skills)
+:- dynamic(rarity/2).
+:- dynamic(type/2).         
 
 % Data dasar tiap pokemon: species, rarity, type, HP, Attack, Defense, list skill (skill(LevelRequired, SkillName))
 pokemon_data(charmander, common, fire, 35, 15, 10, [skill(1,scratch), skill(5,ember)]).
@@ -54,18 +56,20 @@ generate_id(ID) :-
 
 % Buat data pokemon starter: simpan level, species, exp, stats, dan skills sesuai level 1
 create_pokemon_starter(Species, ID) :-
-    pokemon_data(Species, _, _, HP, Atk, Def, Skills_Data),
+    pokemon_data(Species, Rarity, Type, HP, Atk, Def, Skills_Data),
     Level = 1,
     filter_skills_by_level(Level, Skills_Data, Skills),  % Filter skill yang bisa dipakai di level ini
     assertz(level(ID, Level)),
     assertz(species(ID, Species)),
     assertz(exp(ID, 0)),
     assertz(stats(ID, HP, Atk, Def)),
+    assertz(type(ID,Type)),
+    assertz(rarity(ID,Rarity)),
     assertz(skills(ID, Skills)).
 
 % Filter skill sesuai level pokemon, hanya skill dengan Req_Level =< Level yang masuk
 filter_skills_by_level(_, [], []).
-filter_skills_by_level(Level, [skill(Req_Level, Skill)|T], [skill(Req_Level, Skill)|Filtered]) :-
+filter_skills_by_level(Level, [skill(Req_Level, Skill)|T], [Skill|Filtered]) :-
     Req_Level =< Level,
     filter_skills_by_level(Level, T, Filtered).
 filter_skills_by_level(Level, [skill(Req_Level, _)|T], Filtered) :-
