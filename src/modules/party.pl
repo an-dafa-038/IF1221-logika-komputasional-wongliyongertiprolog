@@ -48,10 +48,6 @@ add_to_party(ID) :-
     species(ID, Name),
     format('~w telah dimasukkan ke party pada slot ~d.~n', [Name, Index]), !.
 
-% Kalau tidak ada slot kosong
-add_to_party(_) :-
-    write('Party penuh! Tidak bisa menambahkan pokemon.'), nl.
-
 
 % ========= %
 % SET PARTY %
@@ -105,8 +101,13 @@ showParty :-
         (
             party(Index, ID), 
             ID \= none, 
-            species(ID, Pokemon) ->
+            species(ID, Pokemon), 
+            level(ID, Level) ->
                 Index1 is Index + 1,
-                format('~d. ~w~n', [Index1, Pokemon])
+                format('~d. ~w(~d)~n', [Index1, Pokemon, Level])
         ; true))
     ).
+
+% Untuk mengecek apakah pokemon ada di party atau tidak
+is_in_party(ID) :-
+    party(_, ID), !.
