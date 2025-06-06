@@ -23,10 +23,10 @@ initSlots(N) :-
 
 showBag :-
     nl,
-    write('=========================================== ISI TAS ============================================'), nl,
-    draw_horizontal_line(5, 18),
-    draw_scaled_bag(8, 5, 18),
-    write('================================================================================================'), nl, !.
+    write('============================================================= ISI TAS ============================================================='), nl,
+    draw_horizontal_line(5, 25),
+    draw_scaled_bag(8, 5, 25),
+    write('==================================================================================================================================='), nl, !.
 
 % Gambar tas dalam bentuk grid
 draw_scaled_bag(Rows, Cols, CellW) :-
@@ -47,7 +47,11 @@ draw_bag_line(Cols, CellW, Index) :-
         write_centered('Pokeball', CellW)
     ; slot(Index, pokeball(ID)) ->
     ( species(ID, Name), level(ID, Level) ->
-        format_species_display(Name, Level, Display)
+        (
+            is_in_party(ID) -> 
+                format_species_display(Name, Level, '[In Party]', Display)
+            ; format_species_display(Name, Level, '', Display)
+        )
     ; Display = ID  % fallback kalau species nggak ketemu
     ),
     write_centered(Display, CellW)
@@ -99,28 +103,34 @@ find_empty_pokeball(N) :-
 
 % Untuk menyimpan pokemon ke dalam pokeball
 store_pokemon_to_bag(ID) :-
+    is_in_party(ID),
+    species(ID, Species),
+    format('Pokemon ~w saat ini ada di party dan tidak dapat dimasukkan ke dalam tas.~n', [Species]), !.
+
+store_pokemon_to_bag(ID) :-
     find_empty_pokeball(Slot),
     retract(slot(Slot, pokeball(empty))),
     assertz(slot(Slot, pokeball(ID))),
     playersPokemon(PList),
     retract(playersPokemon(PList)),
-    assertz(playersPokemon([ID|PList])),
-    format('Pokemon ~w dimasukkan ke slot ~d dalam tas.~n', [ID, Slot]), !.
+    assertz(playersPokemon([ID|PList])), !.
 
 store_pokemon_to_bag(ID) :-
     format('Tidak ada slot kosong untuk menyimpan pokemon dengan ID ~w!~n', [ID]).
 
 
 % Untuk display pokemon di dalam tas
-format_species_display(Name, Level, Display) :-
+format_species_display(Name, Level, Status, Display) :-
     % pastikan Level adalah atom
     ( atom(Level) -> LvlAtom = Level
     ; number(Level) -> number_codes(Level, Codes), atom_codes(LvlAtom, Codes)
     ; LvlAtom = '???'  % fallback buat nilai aneh
     ),
-    atom_concat(Name, ' (', Temp1),
+    atom_concat(Name, '(', Temp1),
     atom_concat(Temp1, LvlAtom, Temp2),
-    atom_concat(Temp2, ')', Display).
+    atom_concat(Temp2, ')', BaseDisplay),
+    ( Status \= '' -> atom_concat(BaseDisplay, ' ', Temp3), atom_concat(Temp3, Status, Display)
+    ; Display = BaseDisplay).
 
 
 % for debugging purpose only
@@ -132,3 +142,7 @@ showPlayersPokemon :-
          format('- ~w (Lv. ~w)~n', [Name, Level])
         )
     ).
+
+% Untuk mengecek apakah pokemon ada di party atau tidak
+is_in_party(ID) :-
+    party(_, ID), !.
