@@ -186,7 +186,7 @@ heal:-
             cekTurn,!
         ;
             pemain(_,_,_,0),
-            finalBoss,!
+            check_endgame_trigger,!
         ;
 
             HealLeft = 0,
@@ -198,9 +198,16 @@ heal:-
         format('Sisa kesempatan untuk heal : ~w kali~n',[HealLeft])
     ),
     !.
-cekTurn:-
+    
+cekTurn :-
     pemain(_,_,_,0),
-    finalBoss,!.
-cekTurn:-
+    nl,
+    write('Turn kamu telah habis...'), nl,
+    write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
+    write('Sebuah aura misterius menyelimuti udara...'), nl,
+    write('Mewtwo muncul!'), nl, nl,
+    check_endgame_trigger, !.
+
+cekTurn :-
     pemain(_,_,_,Turn),
-    Turn > 0,!.
+    format('Sisa turn: ~d~n', [Turn]), !.

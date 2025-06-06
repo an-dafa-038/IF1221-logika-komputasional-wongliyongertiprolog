@@ -6,9 +6,9 @@
 :- include('./modules/rumus.pl').
 :- include('./modules/startGame.pl').
 :- include('./modules/initPeta.pl').
-:- include('./modules/bag.pl').
 :- include('./modules/eksplorasi.pl').
 :- include('./modules/wildPokemon.pl').
 :- include('./modules/tangkap.pl').
 :- include('./modules/battle.pl').
 :- include('./modules/enemyTurn.pl').
+:- include('./modules/endGame.pl').
