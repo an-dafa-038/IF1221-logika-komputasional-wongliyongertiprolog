@@ -9,3 +9,5 @@
 :- include('./modules/eksplorasi.pl').
 :- include('./modules/wildPokemon.pl').
 :- include('./modules/tangkap.pl').
+:- include('./modules/itemDrop.pl').
+:- include('./modules/heal.pl').

@@ -108,3 +108,6 @@ showParty :-
         ; true))
     ).
 
+% Untuk mengecek apakah pokemon ada di party atau tidak
+is_in_party(ID) :-
+    party(_, ID), !.

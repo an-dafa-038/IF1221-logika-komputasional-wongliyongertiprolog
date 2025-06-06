@@ -55,8 +55,8 @@ draw_bag_line(Cols, CellW, Index) :-
     ; Display = ID  % fallback kalau species nggak ketemu
     ),
     write_centered(Display, CellW)
-    ; slot(Index, tools(Tool)) ->
-        write_centered(Tool, CellW)
+    ; slot(Index, Item), item_display(Item, Display) ->
+        write_centered(Display, CellW)
     ; 
         write_centered(' ', CellW)
     ),
@@ -69,19 +69,22 @@ draw_bag_line(Cols, CellW, Index) :-
 % OPERASI DASAR TAS   %
 % =================== %
 
+% Untuk mengecek apakah item ada di dalam tas
+hasItem(Item) :-
+    slot(_, Item).
+
 addItem(Item) :-
     find_empty_slot(N),
     retract(slot(N, empty)),
     assertz(slot(N, Item)),
-    format('Item ~w berhasil ditambahkan ke slot ~d!~n', [Item, N]), !.
+    item_display(Item, Display),
+    format('Item ~w berhasil ditambahkan ke slot ~d!~n', [Display, N]), !.
 
 addItem(_) :-
     write('Tas penuh! Tidak ada slot kosong untuk menambahkan item.'), nl.
 
 removeItem(N) :-
-    between(1, 40, N),
     slot(N, Item),
-    Item \= empty,
     retract(slot(N, Item)),
     assertz(slot(N, empty)),
     format('Item di slot ~d telah dihapus!~n', [N]), !.
@@ -100,6 +103,36 @@ find_empty_slot(N) :-
 find_empty_pokeball(N) :-
     between(1, 40, N),
     slot(N, pokeball(empty)), !.
+
+% Untuk memakai item(potion dan semacamnya)
+use_item(Item, PartyIdx) :-
+    between(0, 3, PartyIdx), % Hanya dapat menyembuhkan pokemon dalam party
+    hasItem(Item), 
+    party(PartyIdx, ID),
+    ID \= none,
+    species(ID, Name),
+    item_heal_percentage(Item, HealPercent),
+    healPokemonSingle(ID, HealPercent),
+    between(1, 40, N),
+    slot(N, Item),
+    item_display(Item, Display),
+    removeItem(N),
+    format('Menggunakan ~w pada Pokemon ~w.~n', [Display, Name]), !.
+
+% Item tidak valid
+use_item(Item, _) :-
+    \+ item_heal_percentage(Item, _),
+    write('Item tidak dikenal! Cek nama item yang kamu masukkan.'), nl, !.
+
+% Item valid tapi tidak ada di tas
+use_item(Item, _) :-
+    item_heal_percentage(Item, _),
+    \+ hasItem(Item),
+    write('Kamu tidak memiliki item tersebut di tasmu!'), nl, !.
+
+% Indeks party invalid atau tidak ada pokemon di indeks tersebut
+use_item(_, _) :-
+    write('Indeks party tidak valid atau tidak ada Pokemon di slot itu!'), nl.
 
 % Untuk menyimpan pokemon ke dalam pokeball
 store_pokemon_to_bag(ID) :-
@@ -143,6 +176,3 @@ showPlayersPokemon :-
         )
     ).
 
-% Untuk mengecek apakah pokemon ada di party atau tidak
-is_in_party(ID) :-
-    party(_, ID), !.
