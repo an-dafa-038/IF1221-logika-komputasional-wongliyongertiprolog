@@ -12,4 +12,3 @@
 :- include('./modules/tangkap.pl').
 :- include('./modules/battle.pl').
 :- include('./modules/enemyTurn.pl').
-:- include('./modules/party.pl').
