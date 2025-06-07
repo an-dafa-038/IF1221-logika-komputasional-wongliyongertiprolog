@@ -19,7 +19,7 @@ Game ini dibuat oleh kelompok **wongliyongertiprolog** dari kelas K2 Teknik Info
 
 # Tentang
 
-![]([https://static.vecteezy.com/system/resources/previews/027/127/591/large_2x/pokemon-logo-pokemon-icon-transparent-free-png.png])
+![]((https://static.vecteezy.com/system/resources/previews/027/127/591/large_2x/pokemon-logo-pokemon-icon-transparent-free-png.png))
 
 Repositori ini berisi kode sumber permainan **Pokemon Turn-Based Adventure** berbasis **GNU Prolog**. Permainan ini menggabungkan eksplorasi peta, pertempuran antar monster, sistem penangkapan, dan pertarungan boss dengan pendekatan logika komputasional.
 
