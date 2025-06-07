@@ -81,7 +81,6 @@ setParty(PartyIdx, BagIdx) :-
     species(ID, BagPoke),
 
     format('Pemain menukar ~w di party dengan ~w di bag.~n', [PartyName, BagPoke]),
-    write('Pokemon yang ada di party saat ini:'), nl,
     showParty, !.
 
 setParty(_, _) :-
@@ -97,6 +96,7 @@ showParty :-
     ( \+ party(_, _) ->
         write('Party kosong.'), nl
     ;
+    write('Pokemon yang ada di party saat ini:'), nl,
     forall(between(0, 3, Index),
         (
             party(Index, ID), 
