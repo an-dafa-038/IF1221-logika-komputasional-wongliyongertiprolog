@@ -145,9 +145,7 @@ pilih(1):-
     write('Persiapkan dirimu!'),nl,
     write('Pertarungan yang epik baru saja dimulai!'),nl,
     retract(phase(exploring)),
-    assertz(phase(battling)),
     bertarung,
-    retract(phase(battling)),
     assertz(phase(exploring)),
     !.
 pilih(2):-
