@@ -680,8 +680,8 @@ playCreditScene:-
     write('                                                                         |  |  |  |  ||   |   ||  |  |  |  |  '),nl,
     write('                                                                         |__|  |__|__||___|___||__|__|  |__|  '),nl,
     sleep(1),
-    write('Dibuat oleh : wongliyongertiprolog'),
-    write('Anggota kelompok: Wafiq, An-Dafa, Wildan, Azam'),
+    write('Dibuat oleh : wongliyongertiprolog (AKA kelompok jawir)'),nl,
+    write('Anggota kelompok: King Wafiq AKA Group Leader, An-Dafa,  Wildan, Azam'),nl,
     nl,nl,nl,nl,
     write('Ketik resetGame. untuk mengulangi perjalananmu!').                                       
 defeatMessage:-
