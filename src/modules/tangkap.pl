@@ -24,8 +24,7 @@ tangkap :-
         Chance > 50,
         write('Kamu berhasil menangkap pokemon!'), nl, 
         retract(pokemonPositions(ID,X,Y)),
-        store_pokemon_to_bag(ID), 
-        add_to_party(ID),
+        handle_new_pokemon(ID),
 
         (
             commonPokemonPos(Pos),
