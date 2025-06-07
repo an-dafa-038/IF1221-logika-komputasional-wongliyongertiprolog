@@ -101,10 +101,11 @@ showParty :-
         (
             party(Index, ID), 
             ID \= none, 
+            stats(ID,HP,_,_),
             species(ID, Pokemon), 
             level(ID, Level) ->
                 Index1 is Index + 1,
-                format('~d. ~w(~d)~n', [Index1, Pokemon, Level])
+                format('~d. ~w(Level : ~d, HP : ~d)~n', [Index1, Pokemon, Level, HP])
         ; true))
     ).
 

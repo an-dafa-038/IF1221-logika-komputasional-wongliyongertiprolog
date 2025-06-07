@@ -29,7 +29,6 @@ help:-
     write('showBag. (menampilkan isi Tas)'),nl,
     write('setParty({PokemonParty}, {PokemonTas}). (Menukar Pokemon ke - PokemonParty di party dengan pokemon ke - PokemonTas di tas)'),nl,
     write('showParty. (menampilkan party pemain)'),nl,
-    write('showPlayersPokemon. (menampilkan seluruh pokemon milik pemain)'),nl,
     (
         pokeCenter(X,Y,_),
         pemain(_,X,Y,_),
