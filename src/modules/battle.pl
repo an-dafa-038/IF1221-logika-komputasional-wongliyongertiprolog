@@ -100,10 +100,16 @@ change_pokemon :-
     findall(ID, (party(_,ID), ID \= none), Party),
     filter_alive(Party, AliveList),
     (
+        \+ in_endgame,
         AliveList = [],
         write('Semua Pokemon kamu sudah kalah...'), nl,
         write('Keluar dari pertarungan...'), nl,
         end_battle 
+        ;
+        in_endgame,
+        AliveList = [],
+        write('Semua Pokemon kamu sudah kalah...'), nl,
+        endgame_defeat
         ;
         pilih_pokemon
     ).

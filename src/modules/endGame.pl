@@ -19,7 +19,6 @@ start_endgame :-
     write('Turn kamu telah habis...'), nl,
     write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
     write('Sebuah aura misterius menyelimuti udara...'), nl,
-    write('Mewtwo muncul!'), nl, nl,
     sleep(1),
     write('Kegelapan menyelimuti arena...'), nl,
     sleep(1),
@@ -106,7 +105,7 @@ endgame_victory :-
 % Skenario kekalahan
 endgame_defeat :-
     nl,
-    write('Kamu telah kehabisan semua Pokémon...'), nl,
+    write('Kamu telah kehabisan semua Pokemon...'), nl,
     sleep(1),
     write('Mewtwo mendominasi pertarungan dan menghilang dengan kekuatannya...'), nl,
     sleep(1),

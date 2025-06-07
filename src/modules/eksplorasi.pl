@@ -142,11 +142,27 @@ checkpos(X,Y):-
     ).
 
 pilih(1):-
-    write('Persiapkan dirimu!'),nl,
-    write('Pertarungan yang epik baru saja dimulai!'),nl,
-    retract(phase(exploring)),
-    bertarung,
-    assertz(phase(exploring)),
+
+        findall(ID, (party(_,ID), ID \= none), Party),
+        filter_alive(Party, AliveList),
+        (
+            AliveList = [],
+            write('Semua Pokemonmu sudah mati! bergerak atau pergi ke PokeCenter untuk mengisi nyawa'),nl,
+            write('Pilih opsi:'),nl,
+            write('1. Bertarung.'),nl,
+            write('2. Tangkap.'),nl,
+            write('3. Kabur (noob)'),nl,
+            read(Pilihan),
+            nl,
+            pilih(Pilihan)
+        ;
+            AliveList \= [],
+            write('Persiapkan dirimu!'),nl,
+            write('Pertarungan yang epik baru saja dimulai!'),nl,
+            retract(phase(exploring)),
+            bertarung,
+            assertz(phase(exploring))
+        ),
     !.
 pilih(2):-
     write('Kamu memilih menangkap pokemon'),nl,
