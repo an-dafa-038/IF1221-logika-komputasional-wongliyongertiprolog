@@ -11,6 +11,7 @@
 :- include('./modules/tangkap.pl').
 :- include('./modules/battle.pl').
 :- include('./modules/enemyTurn.pl').
+:- include('./modules/playerTurn.pl').
 :- include('./modules/endGame.pl').
 :- include('./modules/ui.pl').
 :- include('./modules/itemDrop.pl').
