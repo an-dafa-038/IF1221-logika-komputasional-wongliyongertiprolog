@@ -19,7 +19,7 @@ Game ini dibuat oleh kelompok **wongliyongertiprolog** dari kelas K2 Teknik Info
 
 # Tentang
 
-![]((https://static.vecteezy.com/system/resources/previews/027/127/591/large_2x/pokemon-logo-pokemon-icon-transparent-free-png.png))
+![](https://static.vecteezy.com/system/resources/previews/027/127/591/large_2x/pokemon-logo-pokemon-icon-transparent-free-png.png)
 
 Repositori ini berisi kode sumber permainan **Pokemon Turn-Based Adventure** berbasis **GNU Prolog**. Permainan ini menggabungkan eksplorasi peta, pertempuran antar monster, sistem penangkapan, dan pertarungan boss dengan pendekatan logika komputasional.
 
@@ -41,3 +41,34 @@ Pastikan GNU Prolog telah terpasang dengan perintah:
 
 ```bash
 sudo apt install gprolog
+```
+
+Clone ke repositori lokal dengan:
+
+```
+git clone https://github.com/if1221-logika-komputasional/praktikum-pokemon-turnbased-2025.git
+```
+
+# Penggunaan
+
+Masuk ke folder src/:
+
+```prolog
+cd src
+```
+
+Kemudian jalankan program utama:
+
+```
+gprolog --consult-file src/main.pl
+```
+
+Silakan masukkan perintah help untuk melihat daftar perintah yang dapat digunakan. 
+
+```prolog
+?- help.
+```
+
+Mari Berpetualang
+
+![](image.png)
