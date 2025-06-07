@@ -26,6 +26,30 @@ resetGame :-
         write('Ketik startGame. untuk memulai permainan!'),nl
     ), !.
 
+<<<<<<< Updated upstream
+=======
+handle_reset_input('y') :-
+    retractall(pemain(_, _, _, _)),
+    retractall(slot(_, _)),
+    retractall(party(_, _)),
+    retractall(grassPos(_)),
+    retractall(commonPokemonPos(_)),
+    retractall(phase(_)),
+    retractall(pokemonPositions(_,_,_)),
+    retractall(pokeCenter(_, _, _)),
+    retract(id_counter(_)),
+    assertz(id_counter(1)), 
+    initMainMenu.
+
+handle_reset_input('n') :-
+    showMap.
+
+handle_reset_input(_) :-
+    write('Input tidak dikenali. Ketik y. untuk ya atau n. untuk tidak.'), nl,
+    write('Silakan coba lagi.'), nl,
+    resetGame.
+
+>>>>>>> Stashed changes
 startGame :-
     (   
         phase(_),
