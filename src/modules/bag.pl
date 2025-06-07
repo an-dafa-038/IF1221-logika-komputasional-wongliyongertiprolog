@@ -20,6 +20,8 @@ initSlots(N) :-
 % ============ %
 % TAMPILAN TAS %
 % ============ %
+showBag :-
+    \+ phase(exploring), !.
 
 showBag :-
     nl,
