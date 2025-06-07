@@ -46,7 +46,7 @@ sudo apt install gprolog
 Clone ke repositori lokal dengan:
 
 ```
-git clone https://github.com/if1221-logika-komputasional/praktikum-pokemon-turnbased-2025.git
+git clone https://github.com/GAIB22/praktikum-if1221-logika-komputasional-wongliyongertiprolog.git
 ```
 
 # Penggunaan
