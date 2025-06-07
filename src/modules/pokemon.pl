@@ -18,10 +18,10 @@ pokemon_data(squirtle, common, water, 40, 12, 15, [skill(1,tackle), skill(5,wate
 pokemon_data(pidgey, common, flying, 30, 14, 10, [skill(1,tackle), skill(5,gust)]).
 pokemon_data(charmeleon, common, fire, 35, 15, 10, [skill(10,ember), skill(10,fire_spin)]).
 pokemon_data(wartortle, common, water, 40, 12, 15, [skill(10,water_gun), skill(10,bubble)]).
-pokemon_data(pikachu, rare, electric, 30, 16, 10, [skill(1,thunderShock), skill(5,quickAttack)]).
-pokemon_data(geodude, rare, rock, 30, 20, 25, [skill(1,tackle), skill(5,rockThrow)]).
+pokemon_data(pikachu, rare, electric, 30, 16, 10, [skill(1,thunder_shock), skill(5,quick_attack)]).
+pokemon_data(geodude, rare, rock, 30, 20, 25, [skill(1,tackle), skill(5,rock_throw)]).
 pokemon_data(snorlax, epic, normal, 70, 30, 20, [skill(1,tackle), skill(5,rest)]).
-pokemon_data(articuno, legendary, ice, 60, 28, 35, [skill(1,gust), skill(5,iceShard)]).
+pokemon_data(articuno, legendary, ice, 60, 28, 35, [skill(1,gust), skill(5,ice_shard)]).
 pokemon_data(mewtwo, legendary, psychic, 250, 300, 250, [skill(1,psychic_blast), skill(1,mind_shock)]).
 
 % List starter pokemon yang bisa dipilih random
