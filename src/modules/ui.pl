@@ -27,8 +27,9 @@ help:-
     write('moveUp. (bergerak 1 langkah ke atas)'),nl,
     write('showMap. (menampilkan Peta dan Turn tersisa)'),nl,
     write('showBag. (menampilkan isi Tas)'),nl,
-    write('setParty({PokemonParty}, {PokemonTas}). (Menukar Pokemon ke - PokemonParty di party dengan pokemon ke - PokemonTas di tas)'),nl,
+    write('setParty({PokemonParty}, {PokemonTas}). (menukar Pokemon ke - PokemonParty di party dengan pokemon ke - PokemonTas di tas)'),nl,
     write('showParty. (menampilkan party pemain)'),nl,
+    write('use_item({nama_item, PokemonParty}). (pemain akan menggunakan item(potion) untuk menyembuhkan HP satu PokemonParty)'), nl,
     (
         pokeCenter(X,Y,_),
         pemain(_,X,Y,_),
