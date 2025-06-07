@@ -8,18 +8,18 @@ player_action:-
     tick_status_effects,
     check_faint(PokeID),
     reduce_cooldowns(PokeID),
-    write('=== Giliran kamu ==='), nl,
-    write('Pilih aksi:'), nl,
-    write('- attack'), nl,
-    write('- defend'), nl,
-    write('- skill(<indeks-skill>)'), nl,
+    format('~n==============================   Giliran Kamu   ===============================~n',[]),
+    write('Pilih aksi yang ingin kamu lakukan:'), nl,
+    write('  - attack            : Serangan biasa dengan kekuatan standar'), nl,
+    write('  - defend            : Meningkatkan pertahanan sebesar 30% selama 1 giliran'), nl,
+    write('  - skill({idxSkill}) : Gunakan skill spesial dengan efek unik (contoh: skill(1))'), nl,
     display_skills(PokeID),
 
     call_action.
 
 display_skills(PokeID) :-
     skills(PokeID, SkillList),
-    write('Daftar Skill:'), nl,
+    format('~n==============================   Daftar Skill   ==============================~n',[]),
     forall(
         nth1(Index, SkillList, SkillName),
         (
