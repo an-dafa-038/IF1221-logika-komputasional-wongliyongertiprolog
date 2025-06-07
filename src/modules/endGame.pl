@@ -92,7 +92,8 @@ battle_loop :-
 has_backup_pokemon :-
     findall(ID, (party(_,ID), ID \= none), Party),
     filter_alive(Party, Alive),
-    Alive \= [].
+    Alive \= [],
+    pilih_pokemon.
 
 % Skenario kemenangan
 endgame_victory :-

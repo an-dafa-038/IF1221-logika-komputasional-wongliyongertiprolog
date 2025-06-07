@@ -83,7 +83,7 @@ enemy_skill(Index) :-
         (
             Effect = area_damage ->
                 forall(
-                    (party(_, ID), ID \= none),
+                    (party(_, TargetID), TargetID \= none, is_alive(TargetID)),
                     (
                         stats(TargetID, _, _, Def),
                         type(TargetID, TargetType),
@@ -92,13 +92,18 @@ enemy_skill(Index) :-
                         deal_damage(TargetID, Damage),
                         stats(TargetID, NewHP, _, _),
                         base_stats(TargetID, MaxHP, _, _),
-                        format('~w menerima ~d damage dari AoE! (HP: ~d/~d)~n', [TargetName, Damage, NewHP, MaxHP]),
-                        check_faint(TargetID)
+                        format('~w menerima ~d damage dari AoE! (HP: ~d/~d)~n', [TargetName, Damage, NewHP, MaxHP])
                     )
+                ),
+                (
+                    has_backup_pokemon
+                ;
+                    endgame_defeat
                 )
         ;
             Effect = heal,
             apply_heal(PokeID),
+            current_pokemon(TargetID),
             stats(TargetID, NewHP, _, _),
             base_stats(TargetID, MaxHP, _, _),
             format('HP ~w tersisa: ~w/~w.~n', [TargetName, NewHP, MaxHP]),
