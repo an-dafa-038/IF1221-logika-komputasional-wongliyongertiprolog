@@ -102,7 +102,8 @@ checkpos(X,Y):-
     grassPos(ListOfGrassPos),
     (    
         member((X,Y),ListOfGrassPos),
-        write('Kamu memasuki semak-semak!'),nl
+        write('Kamu memasuki semak-semak!'),nl,
+        sleep(2)
     ;
         pokeCenter(X,Y,HealLeft),
         (
@@ -123,9 +124,11 @@ checkpos(X,Y):-
     ,
     (
         pokemonPositions(ID,X,Y),
-        species(ID, Species),
-        pokemon_data(Species,Rarity,_,_,_,_,_),
-        format('Kamu menemukan pokemon dengan rarity ~w! Pilih opsi:~n1. Bertarung~n2. Tangkap~n3. Kabur (noob)~n',[Rarity]),
+        write('Who \'s that Pokemon!?'),nl,
+        sleep(1),
+        species(ID,Name),
+        draw_pokemon(Name),
+        format('Kamu menemukan ~w! Pilih opsi:~n1. Bertarung~n2. Tangkap~n3. Kabur (noob)~n',[Name]),
         read(Pilihan),
         nl,
         pilih(Pilihan)
@@ -165,6 +168,24 @@ pilih(_):-
     
 cekTurn :-
     pemain(_,_,_,0),
+<<<<<<< Updated upstream
+=======
+    nl,
+    write('Kamu telah menggunakan semua Turn-mu....'), nl,
+    sleep(2),
+    write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
+    sleep(2),
+    write('Sebuah aura misterius menyelimuti udara...'), nl,
+    sleep(2),
+    write('BAMMM!!!!!!'),nl,
+    sleep(2),
+    write('Suatu benda jatuh dari langit dengan suara keras yang memekakkan telingamu!'),nl,
+    sleep(2),
+    write('Kamu melihatnya... Sang Legenda...'),nl,
+    sleep(4),
+    write('Mewtwo!'), nl, nl,
+    draw_pokemon(mewtwo),
+>>>>>>> Stashed changes
     check_endgame_trigger, !.
 
 cekTurn :-

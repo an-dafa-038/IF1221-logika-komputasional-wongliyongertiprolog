@@ -82,7 +82,8 @@ evolution(ID) :-
         retract(skills(ID, _)),
         assertz(skills(ID, FinalSkills)),
 
-        format('~w berevolusi menjadi ~w!~n', [OldSpecies, NewSpecies])
+        format('~w berevolusi menjadi ~w!~n', [OldSpecies, NewSpecies]),
+        draw_pokemon(NewSpecies)
     ; format('~w tidak memiliki bentuk evolusi.~n', [OldSpecies])
     ).
 
