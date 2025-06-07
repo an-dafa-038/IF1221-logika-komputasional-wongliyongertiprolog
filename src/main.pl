@@ -9,6 +9,9 @@
 :- include('./modules/eksplorasi.pl').
 :- include('./modules/wildPokemon.pl').
 :- include('./modules/tangkap.pl').
+:- include('./modules/battle.pl').
+:- include('./modules/enemyTurn.pl').
+:- include('./modules/endGame.pl').
 :- include('./modules/ui.pl').
 :- include('./modules/itemDrop.pl').
 :- include('./modules/heal.pl').

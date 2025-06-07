@@ -13,6 +13,12 @@ id_to_name(ID, NameCap) :-
     atom_chars(NameCap, [HCap|T]).
 
 % Terapkan status efek ke Pokémon
+
+apply_status(ID, _) :-
+    species(ID, mewtwo), !, 
+    id_to_name(ID, Name),
+    format('~w kebal terhadap status efek apapun.~n', [Name]).
+
 apply_status(ID, Effect) :-
     Effect \= none,
     effect_detail(Effect, _, Duration, Action),

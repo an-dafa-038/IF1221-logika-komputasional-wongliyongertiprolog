@@ -23,6 +23,7 @@ pokemon_data(pikachu, rare, electric, 30, 16, 10, [skill(1,thunderShock), skill(
 pokemon_data(geodude, rare, rock, 30, 20, 25, [skill(1,tackle), skill(5,rockThrow)]).
 pokemon_data(snorlax, epic, normal, 70, 30, 20, [skill(1,tackle), skill(5,rest)]).
 pokemon_data(articuno, legendary, ice, 60, 28, 35, [skill(1,gust), skill(5,iceShard)]).
+pokemon_data(mewtwo, legendary, psychic, 250, 300, 250, [skill(1,psychic_blast), skill(1,mind_shock)]).
 
 % List starter pokemon yang bisa dipilih random
 pokemon_starter_list([charmander, squirtle, pidgey]).
