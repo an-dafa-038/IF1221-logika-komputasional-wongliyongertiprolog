@@ -1,7 +1,6 @@
 :- dynamic(stats/4). 
 :- dynamic(pokemon_enemy/1).
 :- dynamic(current_pokemon/1).
-:- dynamic(in_battle/0).
 :- dynamic(cooldown/3). % cooldown(PokeID, SkillName, TurnLeft)
 :- dynamic(temp_def_boost/2).
 
@@ -11,7 +10,7 @@ init_enemy :-
     assertz(pokemon_enemy(ID)).
 
 bertarung :-
-    assertz(in_battle),
+    assertz(phase(battling)),
     init_enemy,
     write('Memulai pertarungan!'), nl,
     pilih_pokemon.
@@ -61,14 +60,14 @@ reset_after_battle :-
             assertz(stats(ID, HP, ATK, DEF))
         )
     ),
-    retractall(in_battle),
+    retractall(phase(battling)),
     retractall(current_pokemon(_)),
     retractall(pokemon_enemy(_)),
     retractall(status_effect(_,_,_,_)),
     retractall(cooldown(_,_,_)).
 
 battle_loop :-
-    \+ in_battle, !.
+    \+ phase(battling), !.
 
 battle_loop :-
     player_action,

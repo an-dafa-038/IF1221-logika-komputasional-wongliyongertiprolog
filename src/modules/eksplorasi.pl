@@ -168,8 +168,6 @@ pilih(_):-
     
 cekTurn :-
     pemain(_,_,_,0),
-<<<<<<< Updated upstream
-=======
     nl,
     write('Kamu telah menggunakan semua Turn-mu....'), nl,
     sleep(2),
@@ -185,7 +183,6 @@ cekTurn :-
     sleep(4),
     write('Mewtwo!'), nl, nl,
     draw_pokemon(mewtwo),
->>>>>>> Stashed changes
     check_endgame_trigger, !.
 
 cekTurn :-

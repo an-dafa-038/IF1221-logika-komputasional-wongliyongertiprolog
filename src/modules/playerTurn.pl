@@ -1,5 +1,5 @@
 player_action :-
-    \+ in_battle,
+    \+ phase(battling),
     !.
 
 player_action:-
@@ -40,9 +40,12 @@ call_action:-
         write('Aksi tidak valid, coba lagi.'), nl,
         call_action
     ).
+attack :-
+    \+ phase(battling),
+    format('~nKamu mengayunkan serangan ke udara... tapi tidak ada lawan!~nMasuk dulu ke pertarungan untuk menyerang!~n',[]), !.
 
 attack :-
-    in_battle,
+    phase(battling),
     current_pokemon(PokeID),
     ( check_blocking_status(PokeID)
     ;
@@ -66,11 +69,15 @@ attack :-
     format('HP ~w tersisa: ~w/~w.~n', [EnemyName, NewHP, MaxHP]),
     nl,
     check_faint(EnemyID),
-    (in_battle, write('(Giliran monster lawan...)'), nl ; true)
+    (phase(battling), write('(Giliran monster lawan...)'), nl ; true)
     ).
 
 defend :-
-    in_battle,
+    \+ phase(battling),
+     format('~nKamu mencoba bertahan dari serangan yang tidak ada...~nMasuk ke pertarungan dulu untuk menggunakan aksi bertahan!~n', []), !.
+
+defend :-
+    phase(battling),
     current_pokemon(PokeID),
     (check_blocking_status(PokeID)
     ;
@@ -85,8 +92,12 @@ defend :-
     write('(Giliran monster lawan...)'), nl
     ).
 
+skill(_Index) :-
+    \+ phase(battling),
+     format('~nKamu mencoba mengeluarkan skill, tapi tidak ada musuh yang terkena!~nKamu harus berada dalam pertarungan untuk menggunakan skill!~n', []), !.
+
 skill(Index) :-
-    in_battle,
+    phase(battling),
     current_pokemon(PokeID),
     skills(PokeID, SkillList),
     length(SkillList, Len),
@@ -98,7 +109,7 @@ skill(Index) :-
     call_action, !.
 
 skill(Index) :-
-    in_battle,
+    phase(battling),
     current_pokemon(PokeID),
     skills(PokeID, SkillList),
     nth1(Index, SkillList, SkillName),
@@ -109,7 +120,7 @@ skill(Index) :-
     call_action, !.
 
 skill(Index) :-
-    in_battle,
+    phase(battling),
     current_pokemon(PokeID),
     ( check_blocking_status(PokeID)
     ;
@@ -143,5 +154,5 @@ skill(Index) :-
     format('HP ~w tersisa: ~w/~w.~n', [EnemyName, NewHP, MaxHP]),
     nl,
     check_faint(EnemyID),
-    (in_battle, write('(Giliran monster lawan...)'), nl ; true)
+    (phase(battling), write('(Giliran monster lawan...)'), nl ; true)
     ).

@@ -1,5 +1,5 @@
 enemy_action :-
-    \+ in_battle, !.
+    \+ phase(battling), !.
 
 enemy_action :-
     pokemon_enemy(EnemyID),
@@ -31,7 +31,7 @@ try_enemy_skill(Index) :-
     ).
 
 enemy_attack :-
-    in_battle,
+    phase(battling),
     current_pokemon(PokeID),
     (
         check_blocking_status(PokeID)
@@ -53,7 +53,7 @@ enemy_attack :-
     ).
 
 enemy_defend :-
-    in_battle,
+    phase(battling),
     pokemon_enemy(PokeID),
     (
         check_blocking_status(PokeID)
@@ -68,7 +68,7 @@ enemy_defend :-
     ).
 
 enemy_skill(Index) :-
-    in_battle,
+    phase(battling),
     pokemon_enemy(PokeID),
     (
         check_blocking_status(PokeID)

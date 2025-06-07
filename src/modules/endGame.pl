@@ -17,7 +17,7 @@ check_endgame_trigger :-
 % Memulai pertarungan akhir: melawan Mewtwo
 start_endgame :-
     assertz(in_endgame),
-    assertz(in_battle),
+    assertz(phase(battling)),
     nl,
     write('Turn kamu telah habis...'), nl,
     write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
@@ -54,7 +54,7 @@ generate_mewtwo(ID) :-
 
 % battle_loop khusus untuk Endgame melawan Mewtwo
 battle_loop :-
-    in_battle,
+    phase(battling),
     current_pokemon(Player),
     pokemon_enemy(Enemy),
     stats(Player, HP1, _, _),
@@ -112,7 +112,7 @@ endgame_defeat :-
 
 % Reset semua state setelah endgame
 endgame_cleanup :-
-    retractall(in_battle),
+    retractall(phase(battling)),
     retractall(in_endgame),
     retractall(pokemon_enemy(_)),
     retractall(current_pokemon(_)),
