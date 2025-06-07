@@ -3,6 +3,7 @@
 
 :- dynamic(status_effect/4).
 % status_effect(ID, Effect, TurnLeft, ActionType)
+:- dynamic(block/2).
 
 % Helper: Ubah ID → Nama Spesies
 id_to_name(ID, NameCap) :-
@@ -15,10 +16,14 @@ id_to_name(ID, NameCap) :-
 apply_status(ID, Effect) :-
     Effect \= none,
     effect_detail(Effect, _, Duration, Action),
-    retractall(status_effect(ID, _, _, _)),
+    retractall(status_effect(ID, Effect, _, _)),
     assertz(status_effect(ID, Effect, Duration, Action)),
     id_to_name(ID, Name),
-    format('Efek ~w diterapkan pada ~w selama ~d turn.~n', [Effect, Name, Duration]).
+    ( Duration > 0,
+    format('Efek ~w diterapkan pada ~w selama ~d turn.~n', [Effect, Name, Duration])
+    ;
+    format('Efek ~w diterapkan pada ~w. ~n', [Effect, Name])   
+    ).
 
 apply_status(_, none).
 
@@ -32,8 +37,11 @@ tick_status_effects :-
             (NewTurn > 0 ->
                 assertz(status_effect(ID, Effect, NewTurn, Action))
             ;
+                Effect \= weaken,
                 id_to_name(ID, Name),
                 format('Efek ~w pada ~w telah berakhir.~n', [Effect, Name])
+            ;
+                true
             )
         )
     ).
@@ -45,7 +53,7 @@ status_action(ID, hp_minus_3, _TurnLeft) :-
     retract(stats(ID, HP, Atk, Def)),
     assertz(stats(ID, NewHP, Atk, Def)),
     id_to_name(ID, Name),
-    format('~w kehilangan 3 HP karena burn.~n', [Name]).
+    format('~w kehilangan 3 HP karena "Burn".~n', [Name]).
 
 status_action(ID, hp_minus_5, _TurnLeft) :-
     stats(ID, HP, Atk, Def),
@@ -53,7 +61,7 @@ status_action(ID, hp_minus_5, _TurnLeft) :-
     retract(stats(ID, HP, Atk, Def)),
     assertz(stats(ID, NewHP, Atk, Def)),
     id_to_name(ID, Name),
-    format('~w kehilangan 5 HP karena burn parah.~n', [Name]).
+    format('~w kehilangan 5 HP karena "Heavy Burn".~n', [Name]).
 
 status_action(ID, atk_minus_3, _TurnLeft) :-
     stats(ID, HP, Atk, Def),
@@ -61,24 +69,45 @@ status_action(ID, atk_minus_3, _TurnLeft) :-
     retract(stats(ID, HP, Atk, Def)),
     assertz(stats(ID, HP, NewAtk, Def)),
     id_to_name(ID, Name),
-    format('ATK ~w menurun sebesar 3 poin karena efek skill.~n', [Name]).
+    format('ATK ~w menurun sebesar 3 poin karena efek skill "Bubble".~n', [Name]).
 
 status_action(ID, fail_chance_20, TurnLeft) :-
     random(1, 6, N),
-    id_to_name(ID, Name),
     (   N =:= 1,
-        TurnLeft mod 2 =\= 0 ->
-        format('~w gagal menyerang karena paralyze!~n', [Name]), fail
+        TurnLeft mod 2 =:= 0 ->
+        assertz(block(ID,paralyze))
     ; true).
 
-status_action(ID, skip_20, _TurnLeft) :-
+status_action(ID, skip_20, TurnLeft) :-
     random(1, 6, N),
-    id_to_name(ID, Name),
-    (N =:= 1 ->
-        format('~w bingung dan gagal bergerak!~n', [Name]), fail
+    (   N =:= 1,
+        TurnLeft mod 2 =:= 0 ->
+        assertz(block(ID,confuse))
     ; true).
 
-status_action(ID, heal, _TurnLeft) :-
+status_action(ID, tidur, TurnLeft):-
+    (TurnLeft mod 2 =:= 0 ->
+        assertz(block(ID,tidur))
+    ; true).
+    
+status_action(_, none,_).
+
+check_blocking_status(ID):-
+    block(ID,Effect),
+    id_to_name(ID, Name),
+    (
+        Effect = 'paralyze',
+        format('~w lumpuh dan gagal bergerak!~n', [Name])
+    ;
+        Effect = 'confuse',
+        format('~w bingung dan gagal bergerak!~n', [Name])
+    ;
+        Effect = 'tidur',
+        format('sst... ~w sedang tidur nyenyak...~n', [Name])
+    ),
+    retractall(block(ID,_)).
+
+apply_heal(ID) :-
     stats(ID, HP, Atk, Def),
     level(ID, Lvl),
     MaxHP is 35 + Lvl * 2,  % asumsi perhitungan MaxHP
@@ -87,10 +116,6 @@ status_action(ID, heal, _TurnLeft) :-
     retract(stats(ID, HP, Atk, Def)),
     assertz(stats(ID, NewHP, Atk, Def)),
     id_to_name(ID, Name),
-    format('~w pulih ~d HP dan tertidur selama 1 turn~n', [Name, HealAmt]).
-
-status_action(ID, tidur, _TurnLeft):-
-    id_to_name(ID, Name),
-    format('sst... ~w sedang tidur nyenyak...~n', [Name]), fail.
-    
-status_action(_, none).
+    format('~w pulih ~d HP dan tertidur selama 1 turn~n', [Name, HealAmt]),
+    retract(status_effect(ID, tidur,_,_)),
+    assertz(status_effect(ID, tidur, 3, tidur)).
