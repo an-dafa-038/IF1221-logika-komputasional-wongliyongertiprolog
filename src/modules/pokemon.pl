@@ -1,7 +1,6 @@
 % pokemon.pl
 % fakta dan rule terkait pokemon
 
-:- dynamic(player_party/1).     % player_party([ListOfPokemon])
 :- dynamic(id_counter/1).       % id_counter(N) : counter untuk generate ID
 :- dynamic(playersPokemon/1).   % playersPokemon([ListOfPlayersPokemon]) List  ID pokemon yang dimiliki player (party dan bag)
 % data pokemon yang aktif
@@ -84,7 +83,6 @@ set_pokemon_starter :-
     generate_id(ID2),
     create_pokemon_starter(Species1, ID1),
     create_pokemon_starter(Species2, ID2),
-    assertz(player_party([ID1, ID2])), % Simpan list ID pokemon ke party pemain
     format('Kamu mendapatkan ~w dan ~w sebagai starter!~n', [Species1, Species2]),
     handle_new_pokemon(ID1),
     handle_new_pokemon(ID2).
