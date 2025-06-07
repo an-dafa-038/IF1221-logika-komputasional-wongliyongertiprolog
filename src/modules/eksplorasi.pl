@@ -162,40 +162,6 @@ pilih(_):-
     read(Pilihan),
     nl,
     pilih(Pilihan).
-heal:-
-    pokeCenter(PokeCenterX,PokeCenterY,HealLeft),
-    pemain(_,X,Y,Turn),
-    (
-        X = PokeCenterX,
-        Y = PokeCenterY,
-        playersPokemon(ListOfPlayersPokemon),
-        (
-            Turn1 is Turn - 1,
-            HealLeft > 0,
-            HealLeft1 is HealLeft - 1,
-            assertz(pemain(Nama,X,Y,Turn1)),
-            retract(pemain(Nama,X,Y,Turn)),
-            healPokemon(1.0,ListOfPlayersPokemon),
-            assertz(pokeCenter(PokeCenterX,PokeCenterY,HealLeft1)),
-            retract(pokeCenter(PokeCenterX,PokeCenterY,HealLeft)),
-            write('Seluruh Pokemon dalam deck telah dipulihkan!'),nl,
-            format('Sisa kesempatan untuk heal : ~w kali',[HealLeft1]),nl,
-            format('Move left: ~w~n', [Turn1]),
-            cekTurn,!
-        ;
-            pemain(_,_,_,0),
-            check_endgame_trigger,!
-        ;
-
-            HealLeft = 0,
-            write('Kesempatan untuk heal sudah habis! Semoga beruntung!'),nl
-        )
-    ;
-        (X =\= PokeCenterX ; Y =\= PokeCenterY),
-        write('Kamu sedang tidak berada di PokeCenter!'),nl,
-        format('Sisa kesempatan untuk heal : ~w kali~n',[HealLeft])
-    ),
-    !.
     
 cekTurn :-
     pemain(_,_,_,0),
@@ -208,4 +174,4 @@ cekTurn :-
 
 cekTurn :-
     pemain(_,_,_,Turn),
-    format('Sisa turn: ~d~n', [Turn]), !.
+    Turn > 0,  !.
