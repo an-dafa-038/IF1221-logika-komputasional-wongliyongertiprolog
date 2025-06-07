@@ -89,4 +89,11 @@ set_pokemon_starter :-
 
 % Untuk menangani pokemon baru supaya dimasukkan secara otomatis ke party atau tas
 handle_new_pokemon(ID) :-
-    store_pokemon_to_bag(ID), add_to_party(ID).
+    store_pokemon_to_bag(ID),
+    (
+        \+ party(_,none),
+        id_to_name(ID, Name),
+        format('~w telah dimasukkan kedalam tas!', [Name])
+    ;
+        add_to_party(ID)
+    ).

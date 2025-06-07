@@ -27,7 +27,7 @@ pilih_pokemon :-
     showParty,
     read(Index),
     (
-        party(ID,Index),
+        party(Index, ID)
         (
             is_alive(ID),
             retractall(current_pokemon(_)),
@@ -203,10 +203,7 @@ handle_faint(ID) :-
 tangkap_battle(ID) :-
     id_to_name(ID, Name),
     format('Kamu berhasil menangkap ~w!~n',[Name]),
-    playersPokemon(ListOfPlayersPokemon),
-    append(ListOfPlayersPokemon, [ID], NewList),
-    retract(playersPokemon(ListOfPlayersPokemon)),
-    assertz(playersPokemon(NewList)).
+    handle_new_pokemon(ID).
 
 reset_defend(PokeID) :-
     (
