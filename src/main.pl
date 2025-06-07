@@ -17,5 +17,6 @@
 :- include('./modules/itemDrop.pl').
 :- include('./modules/heal.pl').
 :- include('./modules/status.pl').
+:- include('./modules/ansi.pl').
 :- initialization(initMainMenu).
 
