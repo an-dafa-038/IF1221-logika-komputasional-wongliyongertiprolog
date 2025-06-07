@@ -5,26 +5,31 @@ resetGame :-
         write('Apakah anda yakin untuk menghapus kemajuan permainan dan kembali ke menu awal?'),nl,
         write('Ketik y. jika anda yakin dan n. jika tidak'),nl,
         read(Input),
-        (
-            Input = 'y',
-            retractall(pemain(_, _, _, _)),
-            retractall(slot(_, _)),
-            retractall(party(_, _)),
-            retractall(grassPos(_)),
-            retractall(commonPokemonPos(_)),
-            retractall(phase(_)),
-            retractall(pokeCenter(_, _, _)),
-            initMainMenu
-        ;
-            Input = 'n',
-            showMap
-        )
-        
+        handle_reset_input(Input)
+
     ;
         \+ phase(_), 
         write('Permainan belum dimulai!'),nl,
         write('Ketik startGame. untuk memulai permainan!'),nl
     ), !.
+
+handle_reset_input('y') :-
+    retractall(pemain(_, _, _, _)),
+    retractall(slot(_, _)),
+    retractall(party(_, _)),
+    retractall(grassPos(_)),
+    retractall(commonPokemonPos(_)),
+    retractall(phase(_)),
+    retractall(pokeCenter(_, _, _)),
+    initMainMenu.
+
+handle_reset_input('n') :-
+    showMap.
+
+handle_reset_input(_) :-
+    write('Input tidak dikenali. Ketik y. untuk ya atau n. untuk tidak.'), nl,
+    write('Silakan coba lagi.'), nl,
+    resetGame.
 
 startGame :-
     (   
