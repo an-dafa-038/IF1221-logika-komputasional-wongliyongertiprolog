@@ -7,7 +7,7 @@ player_action:-
     reset_defend(PokeID),
     tick_status_effects,
     check_faint(PokeID),
-    reduce_cooldowns(PokeID), nl,
+    reduce_cooldowns(PokeID),
     write('=== Giliran kamu ==='), nl,
     write('Pilih aksi:'), nl,
     write('- attack'), nl,

@@ -101,10 +101,13 @@ showParty :-
         (
             party(Index, ID), 
             ID \= none, 
-            species(ID, Pokemon), 
-            level(ID, Level) ->
+            id_to_name(ID,Name), 
+            type(ID,Type),
+            level(ID, Level),
+            stats(ID,HP,_,_),
+            base_stats(ID,MaxHP,_,_) ->
                 Index1 is Index + 1,
-                format('~d. ~w(~d)~n', [Index1, Pokemon, Level])
+                format('~d. ~w (Lv. ~d) | Tipe: ~w | HP: ~d/~d~n', [Index1, Name, Level, Type, HP, MaxHP])
         ; true))
     ).
 
