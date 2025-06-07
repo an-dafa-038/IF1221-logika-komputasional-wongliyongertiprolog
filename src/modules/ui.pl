@@ -29,7 +29,7 @@ help:-
     write('showBag. (menampilkan isi Tas)'),nl,
     write('setParty({PokemonParty}, {PokemonTas}). (menukar Pokemon ke - PokemonParty di party dengan pokemon ke - PokemonTas di tas)'),nl,
     write('showParty. (menampilkan party pemain)'),nl,
-    write('use_item({nama_item, PokemonParty}). (pemain akan menggunakan item(potion) untuk menyembuhkan HP satu PokemonParty)'), nl,
+    write('use_item({nama_item}, {PokemonParty}). (pemain akan menggunakan item(potion) untuk menyembuhkan HP satu PokemonParty)'), nl,
     (
         pokeCenter(X,Y,_),
         pemain(_,X,Y,_),
