@@ -200,60 +200,23 @@ handle_faint(ID) :-
         read(Pilihan),
         (
             Pilihan = 'y', 
-            tangkap_battle 
+            tangkap_battle(ID) 
         ; 
             true
         ),
-        (pokemonPositions(ID,X,Y) -> 
-            retract(pokemonPositions(ID,X,Y)),
-            (commonPokemonPos(Pos),
-             member((X,Y),Pos),
-             delete(Pos, (X,Y), Rest),
-             retract(commonPokemonPos(Pos)),
-             assertz(commonPokemonPos(Rest))
-             ;
-             true)
-        ; true),
+        
         remove_pokemonPos(ID),
         end_battle
     ).
 
 
-tangkap_battle :-
-    pemain(_,X,Y, _),
-    pokemonPositions(ID,X,Y),
-    rarity(ID, Rarity),
-    (
-        Rarity = 'common',
-        random(0,35,Rate),
-        Chance is Rate + 40
-    ;
-        Rarity = 'rare',
-        random(0,35,Rate),
-        Chance is Rate + 30
-    ;   
-        Rarity = 'epic',
-        random(0,35,Rate),
-        Chance is Rate + 25
-    ;
-        Rarity = 'legendary',
-        random(0,35,Rate),
-        Chance is Rate + 20 
-    ),
-    format('Hasil catch rate: ~w~n',[Chance]),
-    (
-        Chance > 50,
-        id_to_name(ID, Name),
-        format('Kamu berhasil menangkap ~w!~n',[Name]),
-        playersPokemon(ListOfPlayersPokemon),
-        append(ListOfPlayersPokemon, [ID], NewList),
-        retract(playersPokemon(ListOfPlayersPokemon)),
-        assertz(playersPokemon(NewList))
-    ;
-        Chance =< 50,
-        id_to_name(ID,Name),
-        format('Kamu gagal menangkap ~w!~n', [Name])
-    ).
+tangkap_battle(ID) :-
+    id_to_name(ID, Name),
+    format('Kamu berhasil menangkap ~w!~n',[Name]),
+    playersPokemon(ListOfPlayersPokemon),
+    append(ListOfPlayersPokemon, [ID], NewList),
+    retract(playersPokemon(ListOfPlayersPokemon)),
+    assertz(playersPokemon(NewList)).
 
 reset_defend(PokeID) :-
     (
