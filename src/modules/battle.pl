@@ -187,23 +187,30 @@ handle_faint(ID) :-
         exp_gain_notification(ID),
         gain_exp_after_battle_all(ID),
         try_item_drop,
-        format('Apakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
-        read(Pilihan),
-        (
-            Pilihan = 'y', 
-            tangkap_battle(ID) 
-        ; 
-            true
-        ),
+        ask_tangkap(ID),
         
         remove_pokemonPos(ID),
         end_battle
     ).
 
 
+ask_tangkap(ID) :-
+    id_to_name(ID,Name),
+    format('~nApakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
+    read(Pilihan),
+    (
+        Pilihan = 'y', 
+        tangkap_battle(ID) 
+    ; 
+        Pilihan = 'n',
+        format('~nKamu membiarkan ~w kabur!~n', [Name])
+    ;
+        ask_tangkap(ID)
+    ).
+
 tangkap_battle(ID) :-
     id_to_name(ID, Name),
-    format('Kamu berhasil menangkap ~w!~n',[Name]),
+    format('~nKamu berhasil menangkap ~w!~n',[Name]),
     handle_new_pokemon(ID).
 
 reset_defend(PokeID) :-
