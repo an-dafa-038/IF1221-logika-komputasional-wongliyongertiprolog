@@ -4,8 +4,12 @@
 % Generate chance item drop
 try_item_drop :-
     random(0, 100, Chance),
-    Chance =< 75,
-    drop_item.
+    (
+        Chance =< 75,
+        drop_item
+    ;
+        true
+    ).
 
 % Pilih item berdasarkan probabilitas
 drop_item :-

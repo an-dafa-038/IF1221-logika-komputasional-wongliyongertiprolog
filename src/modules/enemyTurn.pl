@@ -98,6 +98,13 @@ enemy_skill(Index) :-
                     )
                 )
         ;
+            Effect = heal,
+            apply_heal(PokeID),
+            stats(TargetID, NewHP, _, _),
+            base_stats(TargetID, MaxHP, _, _),
+            format('HP ~w tersisa: ~w/~w.~n', [TargetName, NewHP, MaxHP]),
+            check_faint(TargetID)
+        ;
             % Efek biasa: target tunggal
             current_pokemon(TargetID),
             stats(TargetID, _, _, Def),

@@ -88,8 +88,6 @@ defend :-
 skill(Index) :-
     in_battle,
     current_pokemon(PokeID),
-    ( check_blocking_status(PokeID), !
-    ;
     skills(PokeID, SkillList),
     length(SkillList, Len),
     (
@@ -97,22 +95,18 @@ skill(Index) :-
     ),
     format('Skill tidak tersedia.', []), nl, 
     write('Silakan coba aksi lain.'), nl,
-    call_action, !
-    ).
+    call_action, !.
 
 skill(Index) :-
     in_battle,
     current_pokemon(PokeID),
-    ( check_blocking_status(PokeID), !
-    ;
     skills(PokeID, SkillList),
     nth1(Index, SkillList, SkillName),
     cooldown(PokeID, SkillName, T),
     T > 0,
     format('~nSkill "~w" sedang cooldown selama ~w turn lagi.~n', [SkillName, T]),
     write('Silakan coba aksi lain.'), nl,
-    call_action, !
-    ).
+    call_action, !.
 
 skill(Index) :-
     in_battle,
