@@ -57,7 +57,7 @@ generate_mewtwo(ID) :-
     assertz(skills(ID, Skills)).
 
 % battle_loop khusus untuk Endgame melawan Mewtwo
-end_battle_loop :-
+battle_loop :-
     phase(battling),
     current_pokemon(Player),
     pokemon_enemy(Enemy),
@@ -68,9 +68,9 @@ end_battle_loop :-
     !,
     player_action,
     enemy_action,
-    end_battle_loop.
+    battle_loop.
 
-end_battle_loop :-
+battle_loop :-
     in_endgame,
     mewtwo_id(ID),
     stats(ID, HP, _, _),
@@ -107,7 +107,7 @@ endgame_victory :-
 % Skenario kekalahan
 endgame_defeat :-
     nl,
-    write('Kamu telah kehabisan semua Pokémon...'), nl,
+    write('Kamu telah kehabisan semua Pokemon...'), nl,
     sleep(1),
     write('Mewtwo mendominasi pertarungan dan menghilang dengan kekuatannya...'), nl,
     sleep(1),
