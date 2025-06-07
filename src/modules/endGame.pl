@@ -28,8 +28,13 @@ start_endgame :-
     sleep(1),
     write('Langit bergetar dan cahaya ungu menyala terang...'), nl,
     sleep(1),
+    write('BAMMM!!!!!!'),nl,
+    sleep(1),
+    write('Suatu benda jatuh dari langit dan menggetarkan arena dengan suara keras yang memekakkan telingamu!'),nl,
+    sleep(1),
     write('Seekor Pokemon legendaris muncul... MEWTWO!'), nl,
     sleep(1),
+    draw_pokemon(mewtwo),
     generate_mewtwo(ID),
     assertz(pokemon_enemy(ID)),
     assertz(mewtwo_id(ID)),
@@ -97,6 +102,7 @@ endgame_victory :-
     write('Kamu telah menyelamatkan dunia Pokemon dari ancaman Mewtwo!'), nl,
     sleep(1),
     write('SELAMAT, KAMU MENANGKAN PERTARUNGAN AKHIR!'), nl,
+    playCreditScene,
     endgame_cleanup.
 
 % Skenario kekalahan
@@ -108,8 +114,25 @@ endgame_defeat :-
     sleep(1),
     write('Dunia Pokemon kembali dalam bahaya...'), nl,
     write('KAMU GAGAL MENGALAHKAN MEWTWO!'), nl,
-    endgame_cleanup.
-
+    endgame_cleanup,
+    sleep(1),
+    write('................'),nl,
+    sleep(4),
+    write('Kamu mendengarkan bisikan.....'),nl
+    sleep(2),
+    write('(Suara Tak dikenal) : .......Makhluk Fana......'),nl,
+    sleep(1),
+    write('( Suara Tak dikenal ): ......Kuberikan kesempatan terakhir untukmu......'),nl,
+    sleep(1),
+    write('(Suara Tak dikenal) : ..........Kehancuran duniamu takkan terelakkan....andai kau menyerah...'),nl,
+    sleep(1),
+    write('Tiba-tiba muncul di depanmu tombol melayang bertuliskan "resetGame."'),nl,
+    sleep(1),
+    write('(Suara Tak dikenal) : ........Manfaatkan dengan Baik.......'),nl,
+    sleep(1),
+    write('Suara itu menghilang, meninggalkanmu dan tombol melayang itu.'),nl,
+    sleep(1),
+    write('Ketik resetGame. untuk mengulangi perjalananmu!'),nl.
 % Reset semua state setelah endgame
 endgame_cleanup :-
     retractall(in_battle),

@@ -168,24 +168,6 @@ pilih(_):-
     
 cekTurn :-
     pemain(_,_,_,0),
-<<<<<<< Updated upstream
-=======
-    nl,
-    write('Kamu telah menggunakan semua Turn-mu....'), nl,
-    sleep(2),
-    write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
-    sleep(2),
-    write('Sebuah aura misterius menyelimuti udara...'), nl,
-    sleep(2),
-    write('BAMMM!!!!!!'),nl,
-    sleep(2),
-    write('Suatu benda jatuh dari langit dengan suara keras yang memekakkan telingamu!'),nl,
-    sleep(2),
-    write('Kamu melihatnya... Sang Legenda...'),nl,
-    sleep(4),
-    write('Mewtwo!'), nl, nl,
-    draw_pokemon(mewtwo),
->>>>>>> Stashed changes
     check_endgame_trigger, !.
 
 cekTurn :-

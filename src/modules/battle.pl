@@ -27,10 +27,7 @@ pilih_pokemon :-
     Index is Num - 1,
     (
         party(Index, ID),
-<<<<<<< Updated upstream
         ID \= none,
-=======
->>>>>>> Stashed changes
         (
             is_alive(ID),
             retractall(current_pokemon(_)),
