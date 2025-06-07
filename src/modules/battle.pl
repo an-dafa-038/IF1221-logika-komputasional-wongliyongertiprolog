@@ -61,7 +61,7 @@ deal_damage(PokeID, Damage) :-
 
 reset_after_battle :-
     forall(
-        stats(ID, HP, _, _),
+        (stats(ID, HP, _, _), \+ mewtwo_id(ID)),
         ( 
             base_stats(ID, _,ATK,DEF),
             retract(stats(ID, HP, _, _)),
@@ -181,29 +181,36 @@ handle_faint(ID) :-
 
 handle_faint(ID) :-
     pokemon_enemy(ID), !,
-    id_to_name(ID, Name),
-    format('~w dikalahkan! ~n', [Name]),
-    gain_exp_after_battle_all(ID),
-    format('Apakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
-    read(Pilihan),
-    (
-        Pilihan = 'y', 
-        tangkap_battle 
-    ; 
-        true
-    ),
-    pokemonPositions(ID,X,Y),
-    retract(pokemonPositions(ID,X,Y)),
-    (
-        commonPokemonPos(Pos),
-        member((X,Y),Pos),
-        delete(Pos, (X,Y), Rest),
-        retract(commonPokemonPos(Pos)),
-        assertz(commonPokemonPos(Rest))
-        ;
-        !
-    ),
-    end_battle.
+    (   
+        in_endgame, mewtwo_id(ID) ->
+        gain_exp_after_battle_all(ID),
+        endgame_victory
+    ;
+        % Jika bukan endgame, jalankan normal
+        id_to_name(ID, Name),
+        format('~w dikalahkan! ~n', [Name]),
+        gain_exp_after_battle_all(ID),
+        format('Apakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
+        read(Pilihan),
+        (
+            Pilihan = 'y', 
+            tangkap_battle 
+        ; 
+            true
+        ),
+        (pokemonPositions(ID,X,Y) -> 
+            retract(pokemonPositions(ID,X,Y)),
+            (commonPokemonPos(Pos),
+             member((X,Y),Pos),
+             delete(Pos, (X,Y), Rest),
+             retract(commonPokemonPos(Pos)),
+             assertz(commonPokemonPos(Rest))
+             ;
+             true)
+        ; true),
+        end_battle
+    ).
+
 
 tangkap_battle :-
     pemain(_,X,Y, _),
