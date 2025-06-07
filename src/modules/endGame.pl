@@ -7,29 +7,35 @@
 :- discontiguous(endgame_victory/0).
 :- discontiguous(endgame_defeat/0).
 
-% Cek apakah game harus masuk ke endgame
+% Cek pemicu endgame (saat turn habis)
 check_endgame_trigger :-
     pemain(_, _, _, Moves),
     Moves =< 0,
     \+ in_endgame,
     start_endgame.
 
-% Inisialisasi endgame: pertarungan melawan Mewtwo
+% Memulai pertarungan akhir: melawan Mewtwo
 start_endgame :-
     assertz(in_endgame),
     assertz(in_battle),
+    nl,
+    write('Turn kamu telah habis...'), nl,
+    write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
+    write('Sebuah aura misterius menyelimuti udara...'), nl,
+    write('Mewtwo muncul!'), nl, nl,
+    sleep(1),
     write('Kegelapan menyelimuti arena...'), nl,
     sleep(1),
     write('Langit bergetar dan cahaya ungu menyala terang...'), nl,
     sleep(1),
-    write('Seekor Pokémon legendaris muncul... MEWTWO!'), nl,
+    write('Seekor Pokemon legendaris muncul... MEWTWO!'), nl,
     sleep(1),
     generate_mewtwo(ID),
     assertz(pokemon_enemy(ID)),
     assertz(mewtwo_id(ID)),
     pilih_pokemon.
 
-% Spesifikasi stat Mewtwo (Level 20)
+% Buat Mewtwo dengan spesifikasi akhir
 generate_mewtwo(ID) :-
     generate_id(ID),
     Species = mewtwo,
@@ -38,7 +44,7 @@ generate_mewtwo(ID) :-
     HP = 250,
     Atk = 300,
     Def = 250,
-    Skills = [skill(1, psychic_blast), skill(5, mind_shock)],
+    Skills = [psychic_blast, mind_shock],
     assertz(species(ID, Species)),
     assertz(level(ID, Level)),
     assertz(type(ID, Type)),
@@ -46,7 +52,7 @@ generate_mewtwo(ID) :-
     assertz(stats(ID, HP, Atk, Def)),
     assertz(skills(ID, Skills)).
 
-% battle_loop override khusus Endgame
+% battle_loop khusus untuk Endgame melawan Mewtwo
 battle_loop :-
     in_battle,
     current_pokemon(Player),
@@ -77,32 +83,34 @@ battle_loop :-
         battle_loop
     ).
 
-% Cek jika pemain masih punya Pokémon aktif
+% Cek apakah pemain masih punya Pokémon hidup
 has_backup_pokemon :-
     player_party(Party),
     filter_alive(Party, Alive),
     Alive \= [].
 
-% Narasi kemenangan melawan Mewtwo
+% Skenario kemenangan
 endgame_victory :-
+    nl,
     write('Mewtwo mengeluarkan raungan terakhirnya sebelum menghilang ke cahaya...'), nl,
     sleep(1),
-    write('Kamu telah menyelamatkan dunia Pokémon dari ancaman Mewtwo!'), nl,
+    write('Kamu telah menyelamatkan dunia Pokemon dari ancaman Mewtwo!'), nl,
     sleep(1),
     write('SELAMAT, KAMU MENANGKAN PERTARUNGAN AKHIR!'), nl,
     endgame_cleanup.
 
-% Narasi kekalahan melawan Mewtwo
+% Skenario kekalahan
 endgame_defeat :-
+    nl,
     write('Kamu telah kehabisan semua Pokémon...'), nl,
     sleep(1),
     write('Mewtwo mendominasi pertarungan dan menghilang dengan kekuatannya...'), nl,
     sleep(1),
-    write('Dunia Pokémon kembali dalam bahaya...'), nl,
+    write('Dunia Pokemon kembali dalam bahaya...'), nl,
     write('KAMU GAGAL MENGALAHKAN MEWTWO!'), nl,
     endgame_cleanup.
 
-% Reset semua kondisi endgame
+% Reset semua state setelah endgame
 endgame_cleanup :-
     retractall(in_battle),
     retractall(in_endgame),
