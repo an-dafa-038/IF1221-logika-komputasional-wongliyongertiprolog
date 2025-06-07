@@ -3,9 +3,6 @@
 :- dynamic(in_endgame/0).
 :- dynamic(mewtwo_id/1).
 
-:- discontiguous(battle_loop/0).
-:- discontiguous(endgame_victory/0).
-:- discontiguous(endgame_defeat/0).
 
 % Cek pemicu endgame (saat turn habis)
 check_endgame_trigger :-
@@ -58,7 +55,7 @@ generate_mewtwo(ID) :-
     assertz(skills(ID, Skills)).
 
 % battle_loop khusus untuk Endgame melawan Mewtwo
-battle_loop :-
+battle_loop_endgame :-
     phase(battling),
     current_pokemon(Player),
     pokemon_enemy(Enemy),
@@ -69,9 +66,9 @@ battle_loop :-
     !,
     player_action,
     enemy_action,
-    battle_loop.
+    battle_loop_endgame.
 
-battle_loop :-
+battle_loop_endgame :-
     in_endgame,
     mewtwo_id(ID),
     stats(ID, HP, _, _),
@@ -85,7 +82,7 @@ battle_loop :-
         \+ has_backup_pokemon ->
             endgame_defeat
     ;
-        battle_loop
+        battle_loop_endgame
     ).
 
 % Cek apakah pemain masih punya Pokémon hidup
