@@ -14,7 +14,8 @@ initMap :-
     assertz(pokeCenter(PokeCenterX,PokeCenterY,2)),
     generate_wild_pokemon(19, 0, GrassPositions, Common_Pokemon_Pos),
     draw_scaled_grid(8, 3, 9, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY,PokeCenterX,PokeCenterY),
-    draw_horizontal_line(8, 9),!.
+    draw_horizontal_line(8, 9),
+    write('Ketik help. untuk melihat perintah yang bisa dijalankan!'),nl,!.
 showMap :-
     nl,
     pemain(_,PlayerX,PlayerY,Turn),
@@ -23,7 +24,7 @@ showMap :-
     commonPokemonPos(Common_Pokemon_Pos),
     pokeCenter(PokeCenterX,PokeCenterY,_),
     draw_scaled_grid(8, 3, 9, GrassPositions, Common_Pokemon_Pos, PlayerX, PlayerY,PokeCenterX,PokeCenterY),
-    draw_horizontal_line(8, 9),!.
+    draw_horizontal_line(8, 9), write('Ketik help. untuk melihat perintah yang bisa dijalankan!'),nl,!.
 % Generate positions (same as before)
 generate_all_positions(PosList, PlayerX, PlayerY) :-
     findall((X,Y), (between(0,7,X), between(0,7,Y), (X =\= PlayerX ; Y =\= PlayerY)), PosList).
@@ -110,11 +111,21 @@ draw_scaled_row_line(Row, Col, TotalCols, LineInCell, CellW, Marks, Common_Pokem
     draw_scaled_row_line(Row, C1, TotalCols, LineInCell, CellW, Marks, Common_Pokemon, PlayerX, PlayerY,PokeCenterX,PokeCenterY).
 
 % Print centered content like '#', padded with spaces
-write_centered(Char, W) :-
-    Pad is (W - 1) // 2,
-    write_n_spaces(Pad),
-    write(Char),
-    write_n_spaces(W - Pad - 1).
+write_centered(Text, Width) :-
+    atom_length(Text, TextLen),
+    (TextLen > Width ->
+        atom_chars(Text, Chars),
+        length(Trimmed, Width),
+        append(Trimmed, _, Chars),
+        atom_chars(TrimmedText, Trimmed),
+        write(TrimmedText)  % <- gunakan langsung, tidak perlu CenteredText
+    ;
+        PadLeft is (Width - TextLen) // 2,
+        PadRight is Width - TextLen - PadLeft,
+        write_n_spaces(PadLeft),
+        write(Text),
+        write_n_spaces(PadRight)
+    ).
 
 write_n_spaces(N) :-
     draw_n_chars(' ', N).
