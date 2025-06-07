@@ -30,16 +30,21 @@ display_skills(PokeID) :-
         )
     ).
 
-call_action:-
+call_action :-
     read(Action),
     functor(Action, ActionType, _),
     (
-        member(ActionType, [attack, defend, skill]),
-        call(Action)
-    ;
+        member(ActionType, [help, resetGame]) ->
+            call(Action),
+            call_action  % setelah selesai, minta input aksi lagi (turn belum hangus)
+        ;
+        member(ActionType, [attack, defend, skill]) ->
+            call(Action)  % aksi ini menghabiskan giliran, lanjut ke sistem lain
+        ;
         write('Aksi tidak valid, coba lagi.'), nl,
         call_action
     ).
+
 attack :-
     \+ phase(battling),
     format('~nKamu mengayunkan serangan ke udara... tapi tidak ada lawan!~nMasuk dulu ke pertarungan untuk menyerang!~n',[]), !.
