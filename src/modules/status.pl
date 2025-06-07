@@ -123,5 +123,5 @@ apply_heal(ID) :-
     assertz(stats(ID, NewHP, Atk, Def)),
     id_to_name(ID, Name),
     format('~w pulih ~d HP dan tertidur selama 1 turn~n', [Name, HealAmt]),
-    retract(status_effect(ID, tidur,_,_)),
+    retractall(status_effect(ID, tidur,_,_)),
     assertz(status_effect(ID, tidur, 3, tidur)).

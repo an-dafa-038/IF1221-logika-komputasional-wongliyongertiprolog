@@ -1,11 +1,8 @@
 :- dynamic(stats/4). 
 :- dynamic(pokemon_enemy/1).
 :- dynamic(current_pokemon/1).
-:- dynamic(in_battle/0).
 :- dynamic(cooldown/3). % cooldown(PokeID, SkillName, TurnLeft)
 :- dynamic(temp_def_boost/2).
-:- include('playerTurn.pl').
-:- include('status.pl').
 
 init_enemy :-
     pemain(_,X,Y,_),
@@ -13,7 +10,7 @@ init_enemy :-
     assertz(pokemon_enemy(ID)).
 
 bertarung :-
-    assertz(in_battle),
+    assertz(phase(battling)),
     init_enemy,
     write('Memulai pertarungan!'), nl,
     pilih_pokemon.
@@ -25,9 +22,12 @@ is_alive(ID) :-
 pilih_pokemon :-
     format('~nPilih nomor pokemon untuk bertarung:~n',[]),
     showParty,
-    read(Index),
+    read(Num),
     (
+        integer(Num),
+        Index is Num - 1,
         party(Index, ID),
+        ID \= none,
         (
             is_alive(ID),
             retractall(current_pokemon(_)),
@@ -45,7 +45,6 @@ pilih_pokemon :-
         pilih_pokemon
     ).
 
-
 deal_damage(PokeID, Damage) :-
     stats(PokeID, HP, Atk, Def),
     NewHP is max(0, HP - Damage),
@@ -61,14 +60,14 @@ reset_after_battle :-
             assertz(stats(ID, HP, ATK, DEF))
         )
     ),
-    retractall(in_battle),
+    retractall(phase(battling)),
     retractall(current_pokemon(_)),
     retractall(pokemon_enemy(_)),
     retractall(status_effect(_,_,_,_)),
     retractall(cooldown(_,_,_)).
 
 battle_loop :-
-    \+ in_battle, !.
+    \+ phase(battling), !.
 
 battle_loop :-
     player_action,
@@ -98,7 +97,7 @@ end_battle :-
     write('Pertarungan telah berakhir...'), nl.
 
 change_pokemon :-
-    party(Party),
+    findall(ID, (party(_,ID), ID \= none), Party),
     filter_alive(Party, AliveList),
     (
         \+ in_endgame,
@@ -138,7 +137,6 @@ gain_exp_after_battle(PlayerID, EnemyID) :-
     NewTotalExp is CurrentExp + GainedExp,
     retract(exp(PlayerID, CurrentExp)),
     assertz(exp(PlayerID, NewTotalExp)),
-
     check_exp_level_up(PlayerID).
 
 check_exp_level_up(ID) :-
@@ -155,15 +153,15 @@ check_exp_level_up(ID) :-
             id_to_name(ID,Name),
             NewLevel is Level + 1,
             format('Level up! ~w naik ke level ~d!~n', [Name, NewLevel]),
+            format('Stat ~w meningkat: HP +2, ATK +1, DEF +1~n', [Name]),
             check_exp_level_up(ID)  % Cek lagi, bisa jadi naik lebih dari 1 level
         ;
             true
     ).
 
 gain_exp_after_battle_all(EnemyID) :-
-    party(Party),
-    forall(member(PlayerID, Party),
-        gain_exp_after_battle(PlayerID, EnemyID)
+    forall((party(_, ID), ID \= none),
+        gain_exp_after_battle(ID, EnemyID)
     ).
 
 check_faint(ID) :-
@@ -180,7 +178,7 @@ handle_faint(ID) :-
     current_pokemon(ID), !,
     id_to_name(ID, Name),
     format('~w telah meninggal :(~n', [Name]),
-    change_pokemon.  % Ganti jika player
+    change_pokemon.
 
 handle_faint(ID) :-
     pokemon_enemy(ID), !,
@@ -194,23 +192,31 @@ handle_faint(ID) :-
         format('~w dikalahkan! ~n', [Name]),
         exp_gain_notification(ID),
         gain_exp_after_battle_all(ID),
-        format('Apakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
-        read(Pilihan),
-        (
-            Pilihan = 'y', 
-            tangkap_battle(ID) 
-        ; 
-            true
-        ),
+        try_item_drop,
+        ask_tangkap(ID),
         
         remove_pokemonPos(ID),
         end_battle
     ).
 
 
+ask_tangkap(ID) :-
+    id_to_name(ID,Name),
+    format('~nApakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
+    read(Pilihan),
+    (
+        Pilihan = 'y', 
+        tangkap_battle(ID) 
+    ; 
+        Pilihan = 'n',
+        format('~nKamu membiarkan ~w kabur!~n', [Name])
+    ;
+        ask_tangkap(ID)
+    ).
+
 tangkap_battle(ID) :-
     id_to_name(ID, Name),
-    format('Kamu berhasil menangkap ~w!~n',[Name]),
+    format('~nKamu berhasil menangkap ~w!~n',[Name]),
     handle_new_pokemon(ID).
 
 reset_defend(PokeID) :-

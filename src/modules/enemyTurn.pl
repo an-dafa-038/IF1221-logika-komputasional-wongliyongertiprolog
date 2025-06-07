@@ -1,6 +1,5 @@
 enemy_action :-
-    \+ in_battle,
-    !.
+    \+ phase(battling), !.
 
 enemy_action :-
     pokemon_enemy(EnemyID),
@@ -8,74 +7,59 @@ enemy_action :-
     tick_status_effects,
     check_faint(EnemyID),
     reduce_cooldowns(EnemyID),
-    random(0,101,R),
+    random(0, 101, R),
     (
-        R =< 25,
-        enemy_attack
-        ;
-        R =< 50,
-        enemy_defend
-        ;
-        R =< 75,
-        try_enemy_skill(1)
-        ;
-        R =< 100,
-        try_enemy_skill(2)
+        R =< 25 -> enemy_attack
+      ; R =< 50 -> enemy_defend
+      ; R =< 75 -> try_enemy_skill(1)
+      ;            try_enemy_skill(2)
     ).
 
-
-try_enemy_skill(Index):-
+try_enemy_skill(Index) :-
     pokemon_enemy(EnemyID),
     skills(EnemyID, SkillList),
     length(SkillList, Len),
     ( Index =< Len,
         nth1(Index, SkillList, SkillName),
-        ( 
-            cooldown(EnemyID, SkillName, T), 
-            T > 0,
-            enemy_attack
-        ;
-            enemy_skill(Index)
+        (
+            cooldown(EnemyID, SkillName, T),
+            T > 0 -> enemy_attack
+          ; enemy_skill(Index)
         )
-    ;   
+    ;
         enemy_attack
     ).
 
 enemy_attack :-
-    in_battle,
+    phase(battling),
     current_pokemon(PokeID),
     (
-        check_blocking_status(EnemyID)
+        check_blocking_status(PokeID)
     ;
-    pokemon_enemy(EnemyID),
-    id_to_name(PokeID ,PokeName),
-    id_to_name(EnemyID ,EnemyName),
-    stats(EnemyID, _, Atk, _),
-    stats(PokeID, _, _, Def),
-    type(PokeID, TargetType),
-
-    PowerSkill = 1,
-    SkillType = attack,
-
-    damage_calculation(PowerSkill, Atk, Def, SkillType, TargetType, Damage),
-    deal_damage(PokeID, Damage),
-
-    stats(PokeID,NewHP,_,_),
-    base_stats(PokeID,MaxHP,_,_),
-    format('~n~w menyerang ~w!~n', [EnemyName, PokeName]),
-    format('Damage: ~w~n', [Damage]),
-    format('HP ~w tersisa: ~w/~w.~n', [PokeName, NewHP, MaxHP]),
-    check_faint(PokeID)
+        pokemon_enemy(EnemyID),
+        id_to_name(PokeID, PokeName),
+        id_to_name(EnemyID, EnemyName),
+        stats(EnemyID, _, Atk, _),
+        stats(PokeID, _, _, Def),
+        type(PokeID, TargetType),
+        damage_calculation(1, Atk, Def, attack, TargetType, Damage),
+        deal_damage(PokeID, Damage),
+        stats(PokeID, NewHP, _, _),
+        base_stats(PokeID, MaxHP, _, _),
+        format('~n~w menyerang ~w!~n', [EnemyName, PokeName]),
+        format('Damage: ~w~n', [Damage]),
+        format('HP ~w tersisa: ~w/~w.~n', [PokeName, NewHP, MaxHP]),
+        check_faint(PokeID)
     ).
 
 enemy_defend :-
-    in_battle,
+    phase(battling),
     pokemon_enemy(PokeID),
-    ( 
+    (
         check_blocking_status(PokeID)
     ;
         id_to_name(PokeID, PokeName),
-        stats(PokeID,_,_,Def),
+        stats(PokeID, _, _, Def),
         NewDef is Def * 1.3,
         retract(stats(PokeID, HP, Atk, Def)),
         assertz(stats(PokeID, HP, Atk, NewDef)),
@@ -84,37 +68,55 @@ enemy_defend :-
     ).
 
 enemy_skill(Index) :-
-    in_battle,
+    phase(battling),
     pokemon_enemy(PokeID),
-    ( check_blocking_status(PokeID)
-    ;
-    id_to_name(PokeID, PokeName),
-    skills(PokeID, SkillList),
-    nth1(Index, SkillList, SkillName),
-
-    skill(SkillName, SkillType, Power, Effect, Cooldown),
-    stats(PokeID, _, Atk, _),
-    current_pokemon(EnemyID),
-    stats(EnemyID, _, _, Def),
-    type(EnemyID, TargetType),
-    id_to_name(EnemyID,EnemyName),
-
-    damage_calculation(Power, Atk, Def, SkillType, TargetType, Damage),
-    deal_damage(EnemyID, Damage),
-
-    format('~n~w menggunakan skill "~w"!~n', [PokeName, SkillName]),
     (
-        Effect = heal,
-        apply_heal(PokeID)
+        check_blocking_status(PokeID)
     ;
-        format('~w menghasilkan damage sebesar ~w.~n', [PokeName, Damage]),
-        apply_status(EnemyID, Effect)
-    ),
+        id_to_name(PokeID, PokeName),
+        skills(PokeID, SkillList),
+        nth1(Index, SkillList, SkillName),
+        skill(SkillName, SkillType, Power, Effect, Cooldown),
+        stats(PokeID, _, Atk, _),
+        format('~n~w menggunakan skill "~w"!~n', [PokeName, SkillName]),
 
-    assertz(cooldown(PokeID, SkillName, Cooldown)),
-
-    stats(EnemyID,NewHP,_,_),
-    base_stats(EnemyID,MaxHP,_,_),
-    format('HP ~w tersisa: ~w/~w.~n', [EnemyName, NewHP, MaxHP]),
-    check_faint(EnemyID)
+        (
+            Effect = area_damage ->
+                forall(
+                    (party(_, ID), ID \= none),
+                    (
+                        stats(TargetID, _, _, Def),
+                        type(TargetID, TargetType),
+                        id_to_name(TargetID, TargetName),
+                        damage_calculation(Power, Atk, Def, SkillType, TargetType, Damage),
+                        deal_damage(TargetID, Damage),
+                        stats(TargetID, NewHP, _, _),
+                        base_stats(TargetID, MaxHP, _, _),
+                        format('~w menerima ~d damage dari AoE! (HP: ~d/~d)~n', [TargetName, Damage, NewHP, MaxHP]),
+                        check_faint(TargetID)
+                    )
+                )
+        ;
+            Effect = heal,
+            apply_heal(PokeID),
+            stats(TargetID, NewHP, _, _),
+            base_stats(TargetID, MaxHP, _, _),
+            format('HP ~w tersisa: ~w/~w.~n', [TargetName, NewHP, MaxHP]),
+            check_faint(TargetID)
+        ;
+            % Efek biasa: target tunggal
+            current_pokemon(TargetID),
+            stats(TargetID, _, _, Def),
+            type(TargetID, TargetType),
+            id_to_name(TargetID, TargetName),
+            damage_calculation(Power, Atk, Def, SkillType, TargetType, Damage),
+            deal_damage(TargetID, Damage),
+            format('~w menghasilkan damage sebesar ~w.~n', [PokeName, Damage]),
+            apply_status(TargetID, Effect),
+            stats(TargetID, NewHP, _, _),
+            base_stats(TargetID, MaxHP, _, _),
+            format('HP ~w tersisa: ~w/~w.~n', [TargetName, NewHP, MaxHP]),
+            check_faint(TargetID)
+        ),
+        assertz(cooldown(PokeID, SkillName, Cooldown)), nl
     ).

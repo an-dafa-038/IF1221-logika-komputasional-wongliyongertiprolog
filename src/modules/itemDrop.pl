@@ -4,15 +4,19 @@
 % Generate chance item drop
 try_item_drop :-
     random(0, 100, Chance),
-    Chance =< 75,
-    drop_item.
+    (
+        Chance =< 75,
+        drop_item
+    ;
+        true
+    ).
 
 % Pilih item berdasarkan probabilitas
 drop_item :-
     random(0, 100, Rate),
     choose_item(Rate, Item),
     item_display(Item, Display),
-    format('Item ditemukan: ~w~n', [Display]),
+    format('~nItem ditemukan: ~w~n', [Display]),
     addItem(Item).
 
 % Item yang didapat berdasarkan Rate

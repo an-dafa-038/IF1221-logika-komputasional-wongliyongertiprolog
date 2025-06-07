@@ -17,7 +17,7 @@ input_pemain:-
         set_pemain(Nama),
         convert_to_cap(Nama,NamaCap),
         format('~nSelamat datang, Mas/Mba ~w, di dunia Pokemon!~n', [NamaCap]),
-        format('Bersiaplah untuk petualangan yang luar biasa dan tak terlupakan!~n~n~n', []), !        % jika valid, set pemain dan hentikan backtracking (cut)
+        format('Bersiaplah untuk petualangan yang luar biasa dan tak terlupakan!~n~n', []), !        % jika valid, set pemain dan hentikan backtracking (cut)
     ;  
         write('Nama harus diawali huruf kecil!'), nl,   % jika tidak valid, beri pesan error
         input_pemain                                    % ulang input_pemain sampai valid

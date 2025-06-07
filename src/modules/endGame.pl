@@ -7,14 +7,14 @@
 :- discontiguous(endgame_victory/0).
 :- discontiguous(endgame_defeat/0).
 
-% Cek apakah game harus masuk ke endgame
+% Cek pemicu endgame (saat turn habis)
 check_endgame_trigger :-
     pemain(_, _, _, Moves),
     Moves =< 0,
     \+ in_endgame,
     start_endgame.
 
-% Inisialisasi endgame: pertarungan melawan Mewtwo
+% Memulai pertarungan akhir: melawan Mewtwo
 start_endgame :-
     assertz(in_endgame),
     assertz(phase(battling)),
@@ -27,14 +27,19 @@ start_endgame :-
     sleep(1),
     write('Langit bergetar dan cahaya ungu menyala terang...'), nl,
     sleep(1),
-    write('Seekor Pokémon legendaris muncul... MEWTWO!'), nl,
+    write('BAMMM!!!!!!'),nl,
     sleep(1),
+    write('Suatu benda jatuh dari langit dan menggetarkan arena dengan suara keras yang memekakkan telingamu!'),nl,
+    sleep(1),
+    write('Seekor Pokemon legendaris muncul... MEWTWO!'), nl,
+    sleep(1),
+    draw_pokemon(mewtwo),
     generate_mewtwo(ID),
     assertz(pokemon_enemy(ID)),
     assertz(mewtwo_id(ID)),
     pilih_pokemon.
 
-% Spesifikasi stat Mewtwo (Level 20)
+% Buat Mewtwo dengan spesifikasi akhir
 generate_mewtwo(ID) :-
     generate_id(ID),
     Species = mewtwo,
@@ -43,7 +48,7 @@ generate_mewtwo(ID) :-
     HP = 250,
     Atk = 300,
     Def = 250,
-    Skills = [skill(1, psychic_blast), skill(5, mind_shock)],
+    Skills = [psychic_blast, mind_shock],
     assertz(species(ID, Species)),
     assertz(level(ID, Level)),
     assertz(type(ID, Type)),
@@ -82,35 +87,54 @@ end_battle_loop :-
         end_battle_loop
     ).
 
-% Cek jika pemain masih punya Pokémon aktif
+% Cek apakah pemain masih punya Pokémon hidup
 has_backup_pokemon :-
-    player_party(Party),
+    findall(ID, (party(_,ID), ID \= none), Party),
     filter_alive(Party, Alive),
     Alive \= [].
 
-% Narasi kemenangan melawan Mewtwo
+% Skenario kemenangan
 endgame_victory :-
+    nl,
     write('Mewtwo mengeluarkan raungan terakhirnya sebelum menghilang ke cahaya...'), nl,
     sleep(1),
-    write('Kamu telah menyelamatkan dunia Pokémon dari ancaman Mewtwo!'), nl,
+    write('Kamu telah menyelamatkan dunia Pokemon dari ancaman Mewtwo!'), nl,
     sleep(1),
     write('SELAMAT, KAMU MENANGKAN PERTARUNGAN AKHIR!'), nl,
+    playCreditScene,
     endgame_cleanup.
 
-% Narasi kekalahan melawan Mewtwo
+% Skenario kekalahan
 endgame_defeat :-
     nl,
-    write('Kamu telah kehabisan semua Pokemon...'), nl,
+    write('Kamu telah kehabisan semua Pokémon...'), nl,
     sleep(1),
     write('Mewtwo mendominasi pertarungan dan menghilang dengan kekuatannya...'), nl,
     sleep(1),
-    write('Dunia Pokémon kembali dalam bahaya...'), nl,
+    write('Dunia Pokemon kembali dalam bahaya...'), nl,
     write('KAMU GAGAL MENGALAHKAN MEWTWO!'), nl,
     endgame_cleanup,
-    defeatMessage.
+    sleep(1),
+    write('................'),nl,
+    sleep(4),
+    write('Kamu mendengarkan bisikan.....'),nl,
+    sleep(2),
+    write('(Suara Tak dikenal) : .......Makhluk Fana......'),nl,
+    sleep(1),
+    write('( Suara Tak dikenal ): ......Kuberikan kesempatan terakhir untukmu......'),nl,
+    sleep(1),
+    write('(Suara Tak dikenal) : ..........Kehancuran duniamu takkan terelakkan....andai kau menyerah...'),nl,
+    sleep(1),
+    write('Tiba-tiba muncul di depanmu tombol melayang bertuliskan "resetGame."'),nl,
+    sleep(1),
+    write('(Suara Tak dikenal) : ........Manfaatkan dengan Baik.......'),nl,
+    sleep(1),
+    write('Suara itu menghilang, meninggalkanmu dan tombol melayang itu.'),nl,
+    sleep(1),
+    write('Ketik resetGame. untuk mengulangi perjalananmu!'),nl.
 % Reset semua state setelah endgame
 endgame_cleanup :-
-    retractall(in_battle),
+    retractall(phase(battling)),
     retractall(in_endgame),
     retractall(pokemon_enemy(_)),
     retractall(current_pokemon(_)),
@@ -118,4 +142,4 @@ endgame_cleanup :-
     retractall(status_effect(_, _, _, _)),
     retractall(cooldown(_, _, _)),
     retractall(stats(_, _, _, _)),
-    retractall(skills(_, _)),!.
+    retractall(skills(_, _)).
