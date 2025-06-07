@@ -85,7 +85,7 @@ battle_loop :-
 
 % Cek apakah pemain masih punya Pokémon hidup
 has_backup_pokemon :-
-    player_party(Party),
+    findall(ID, party(_,ID), Party),
     filter_alive(Party, Alive),
     Alive \= [].
 

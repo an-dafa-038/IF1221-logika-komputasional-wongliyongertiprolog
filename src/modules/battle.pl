@@ -25,7 +25,8 @@ is_alive(ID) :-
 pilih_pokemon :-
     format('~nPilih nomor pokemon untuk bertarung:~n',[]),
     showParty,
-    read(Index),
+    read(Num),
+    Index is Num - 1,
     (
         party(Index, ID)
         (
@@ -97,7 +98,7 @@ end_battle :-
     write('Pertarungan telah berakhir...'), nl.
 
 change_pokemon :-
-    findall(ID,party(ID,_), Party),
+    findall(ID, party(_,ID), Party),
     filter_alive(Party, AliveList),
     (
         AliveList = [],
