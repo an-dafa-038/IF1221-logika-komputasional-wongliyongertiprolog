@@ -93,7 +93,7 @@ handle_new_pokemon(ID) :-
     (
         \+ party(_,none),
         id_to_name(ID, Name),
-        format('~w telah dimasukkan kedalam tas!', [Name])
+        format('~w telah dimasukkan kedalam tas!~n', [Name])
     ;
         add_to_party(ID)
     ),
