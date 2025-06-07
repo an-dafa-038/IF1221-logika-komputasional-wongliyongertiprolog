@@ -82,9 +82,8 @@ enemy_skill(Index) :-
 
         (
             Effect = area_damage ->
-                player_party(Party),
                 forall(
-                    member(TargetID, Party),
+                    (party(_, ID), ID \= none),
                     (
                         stats(TargetID, _, _, Def),
                         type(TargetID, TargetType),

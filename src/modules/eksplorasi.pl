@@ -165,11 +165,6 @@ pilih(_):-
     
 cekTurn :-
     pemain(_,_,_,0),
-    nl,
-    write('Turn kamu telah habis...'), nl,
-    write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
-    write('Sebuah aura misterius menyelimuti udara...'), nl,
-    write('Mewtwo muncul!'), nl, nl,
     check_endgame_trigger, !.
 
 cekTurn :-
