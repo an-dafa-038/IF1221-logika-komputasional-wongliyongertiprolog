@@ -21,7 +21,8 @@ initSlots(N) :-
 % TAMPILAN TAS %
 % ============ %
 showBag :-
-    \+ phase(exploring), !.
+    \+ phase(exploring), 
+    write('Kamu belum memulai permainan!'), !.
 
 showBag :-
     nl,
