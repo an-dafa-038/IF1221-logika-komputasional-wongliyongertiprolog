@@ -23,12 +23,11 @@ is_alive(ID) :-
     HP > 0.
 
 pilih_pokemon :-
-    player_party(Party),
     format('~nPilih nomor pokemon untuk bertarung:~n',[]),
-    print_party(Party,1),
+    showParty,
     read(Index),
     (
-        nth1(Index, Party, ID),
+        party(Index, ID)
         (
             is_alive(ID),
             retractall(current_pokemon(_)),
@@ -46,13 +45,6 @@ pilih_pokemon :-
         pilih_pokemon
     ).
 
-print_party([],_).
-print_party([H|T],Index) :-
-    stats(H, HP,_,_),
-    id_to_name(H,Name),
-    format('~d. ~w (HP: ~w)~n', [Index, Name, HP]),
-    NextIndex is Index + 1,
-    print_party(T,NextIndex).
 
 deal_damage(PokeID, Damage) :-
     stats(PokeID, HP, Atk, Def),
@@ -106,7 +98,7 @@ end_battle :-
     write('Pertarungan telah berakhir...'), nl.
 
 change_pokemon :-
-    player_party(Party),
+    party(Party),
     filter_alive(Party, AliveList),
     (
         AliveList = [],
@@ -163,7 +155,7 @@ check_exp_level_up(ID) :-
     ).
 
 gain_exp_after_battle_all(EnemyID) :-
-    player_party(Party),
+    party(Party),
     forall(member(PlayerID, Party),
         gain_exp_after_battle(PlayerID, EnemyID)
     ).
@@ -213,10 +205,7 @@ handle_faint(ID) :-
 tangkap_battle(ID) :-
     id_to_name(ID, Name),
     format('Kamu berhasil menangkap ~w!~n',[Name]),
-    playersPokemon(ListOfPlayersPokemon),
-    append(ListOfPlayersPokemon, [ID], NewList),
-    retract(playersPokemon(ListOfPlayersPokemon)),
-    assertz(playersPokemon(NewList)).
+    handle_new_pokemon(ID).
 
 reset_defend(PokeID) :-
     (
