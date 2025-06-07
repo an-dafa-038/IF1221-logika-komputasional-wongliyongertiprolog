@@ -14,4 +14,5 @@ writeOrangeCharmeleon(Text) :- format('\33\[38;5;202m~w\33\[0m', [Text]).
 writeBiruWartortle(Text) :- format('\33\[38;5;69m~w\33\[0m', [Text]).
 writePutihArceus(Text) :- format('\33\[38;5;255m~w\33\[0m', [Text]).
 writeUnguSeram(Text) :- format('\33\[38;5;89m~w\33\[0m', [Text]).
+writeCoklat(Text) :- format('\33\[38;5;52m~w\33\[0m', [Text]).
 
