@@ -69,6 +69,6 @@ Silakan masukkan perintah help untuk melihat daftar perintah yang dapat digunaka
 ?- help.
 ```
 
-Mari Berpetualang
+# Mari Berpetualang!
 
 ![](image.png)
