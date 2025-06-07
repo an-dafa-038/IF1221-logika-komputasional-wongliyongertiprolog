@@ -61,7 +61,6 @@ create_pokemon_starter(Species, ID) :-
     filter_skills_by_level(Level, Skills_Data, Skills),  % Filter skill yang bisa dipakai di level ini
     assertz(level(ID, Level)),
     assertz(species(ID, Species)),
-    assertz(exp(ID, 0)),
     assertz(stats(ID, HP, Atk, Def)),
     assertz(type(ID,Type)),
     assertz(rarity(ID,Rarity)),
