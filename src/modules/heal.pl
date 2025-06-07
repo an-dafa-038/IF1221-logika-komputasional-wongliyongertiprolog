@@ -43,7 +43,7 @@ heal:-
             cekTurn,!
         ;
             pemain(_,_,_,0),
-            finalBoss,!
+            check_endgame_trigger,!
         ;
 
             HealLeft = 0,
