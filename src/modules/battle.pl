@@ -27,7 +27,7 @@ pilih_pokemon :-
     showParty,
     read(Index),
     (
-        party(Index, ID)
+        party(Index, ID),
         (
             is_alive(ID),
             retractall(current_pokemon(_)),
