@@ -118,7 +118,7 @@ endgame_defeat :-
     sleep(1),
     write('................'),nl,
     sleep(4),
-    write('Kamu mendengarkan bisikan.....'),nl
+    write('Kamu mendengarkan bisikan.....'),nl,
     sleep(2),
     write('(Suara Tak dikenal) : .......Makhluk Fana......'),nl,
     sleep(1),
