@@ -26,8 +26,6 @@ resetGame :-
         write('Ketik startGame. untuk memulai permainan!'),nl
     ), !.
 
-<<<<<<< Updated upstream
-=======
 handle_reset_input('y') :-
     retractall(pemain(_, _, _, _)),
     retractall(slot(_, _)),
@@ -49,7 +47,6 @@ handle_reset_input(_) :-
     write('Silakan coba lagi.'), nl,
     resetGame.
 
->>>>>>> Stashed changes
 startGame :-
     (   
         phase(_),

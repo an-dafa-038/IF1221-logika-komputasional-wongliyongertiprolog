@@ -139,15 +139,6 @@ checkpos(X,Y):-
     ).
 
 pilih(1):-
-<<<<<<< Updated upstream
-    write('Persiapkan dirimu!'),nl,
-    write('Pertarungan yang epik baru saja dimulai!'),nl,
-    retract(phase(exploring)),
-    assertz(phase(battling)),
-    bertarung,
-    retract(phase(battling)),
-    assertz(phase(exploring)),
-=======
 
         findall(ID, (party(_,ID), ID \= none), Party),
         filter_alive(Party, AliveList),
@@ -169,7 +160,6 @@ pilih(1):-
             bertarung,
             assertz(phase(exploring))
         ),
->>>>>>> Stashed changes
     !.
 pilih(2):-
     write('Kamu memilih menangkap pokemon'),nl,

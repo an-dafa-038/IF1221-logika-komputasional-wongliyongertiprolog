@@ -17,16 +17,12 @@ check_endgame_trigger :-
 % Inisialisasi endgame: pertarungan melawan Mewtwo
 start_endgame :-
     assertz(in_endgame),
-<<<<<<< Updated upstream
-    assertz(in_battle),
-=======
     assertz(phase(battling)),
     nl,
     write('Turn kamu telah habis...'), nl,
     write('Suasana menjadi hening dan angin mulai berhembus aneh...'), nl,
     write('Sebuah aura misterius menyelimuti udara...'), nl,
     sleep(1),
->>>>>>> Stashed changes
     write('Kegelapan menyelimuti arena...'), nl,
     sleep(1),
     write('Langit bergetar dan cahaya ungu menyala terang...'), nl,
@@ -55,15 +51,9 @@ generate_mewtwo(ID) :-
     assertz(stats(ID, HP, Atk, Def)),
     assertz(skills(ID, Skills)).
 
-<<<<<<< Updated upstream
-% battle_loop override khusus Endgame
-battle_loop :-
-    in_battle,
-=======
 % battle_loop khusus untuk Endgame melawan Mewtwo
 end_battle_loop :-
     phase(battling),
->>>>>>> Stashed changes
     current_pokemon(Player),
     pokemon_enemy(Enemy),
     stats(Player, HP1, _, _),
@@ -109,26 +99,16 @@ endgame_victory :-
 
 % Narasi kekalahan melawan Mewtwo
 endgame_defeat :-
-<<<<<<< Updated upstream
-    write('Kamu telah kehabisan semua Pokémon...'), nl,
-=======
     nl,
     write('Kamu telah kehabisan semua Pokemon...'), nl,
->>>>>>> Stashed changes
     sleep(1),
     write('Mewtwo mendominasi pertarungan dan menghilang dengan kekuatannya...'), nl,
     sleep(1),
     write('Dunia Pokémon kembali dalam bahaya...'), nl,
     write('KAMU GAGAL MENGALAHKAN MEWTWO!'), nl,
-<<<<<<< Updated upstream
-    endgame_cleanup.
-
-% Reset semua kondisi endgame
-=======
     endgame_cleanup,
     defeatMessage.
 % Reset semua state setelah endgame
->>>>>>> Stashed changes
 endgame_cleanup :-
     retractall(in_battle),
     retractall(in_endgame),
@@ -138,8 +118,4 @@ endgame_cleanup :-
     retractall(status_effect(_, _, _, _)),
     retractall(cooldown(_, _, _)),
     retractall(stats(_, _, _, _)),
-<<<<<<< Updated upstream
-    retractall(skills(_, _)).
-=======
     retractall(skills(_, _)),!.
->>>>>>> Stashed changes

@@ -46,9 +46,6 @@ help:-
     write('defend. (Meningkatkan pertahanan monster selama 1 serangan dengan mengurangi dampak serangan sebesar 30%.)'),nl,
     write('skill({idxSkill}). (Menggunakan skill ke-idxSkill Pokemon)'),nl,
     write('resetGame. (Keluar Game, menghapus semua kemajuan permainan)'),nl,
-<<<<<<< Updated upstream
-    !.
-=======
     !.
 draw_pokemon(mewtwo):- 
 nl,
@@ -706,4 +703,3 @@ defeatMessage:-
     write('Suara itu menghilang, meninggalkanmu dan tombol melayang itu.'),nl,
     sleep(1),
     write('Ketik resetGame. untuk mengulangi perjalananmu!'),nl,!.
->>>>>>> Stashed changes
