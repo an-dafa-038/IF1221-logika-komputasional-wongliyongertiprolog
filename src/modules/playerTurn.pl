@@ -95,7 +95,7 @@ skill(Index) :-
     (
         Index > Len ; Index < 1
     ),
-    write('~nSkill tidak tersedia.'), nl, 
+    format('Skill tidak tersedia.', []), nl, 
     write('Silakan coba aksi lain.'), nl,
     call_action, !
     ).

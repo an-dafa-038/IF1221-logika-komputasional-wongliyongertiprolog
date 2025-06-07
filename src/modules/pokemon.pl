@@ -96,4 +96,5 @@ handle_new_pokemon(ID) :-
         format('~w telah dimasukkan kedalam tas!', [Name])
     ;
         add_to_party(ID)
-    ).
+    ),
+    assertz(exp(ID,0)).

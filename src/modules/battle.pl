@@ -4,8 +4,6 @@
 :- dynamic(in_battle/0).
 :- dynamic(cooldown/3). % cooldown(PokeID, SkillName, TurnLeft)
 :- dynamic(temp_def_boost/2).
-:- include('playerTurn.pl').
-:- include('status.pl').
 
 init_enemy :-
     pemain(_,X,Y,_),
@@ -29,6 +27,7 @@ pilih_pokemon :-
     Index is Num - 1,
     (
         party(Index, ID),
+        ID \= none,
         (
             is_alive(ID),
             retractall(current_pokemon(_)),
@@ -98,7 +97,7 @@ end_battle :-
     write('Pertarungan telah berakhir...'), nl.
 
 change_pokemon :-
-    findall(ID, party(_,ID), Party),
+    findall(ID, (party(_,ID), ID \= none), Party),
     filter_alive(Party, AliveList),
     (
         AliveList = [],
@@ -132,7 +131,6 @@ gain_exp_after_battle(PlayerID, EnemyID) :-
     NewTotalExp is CurrentExp + GainedExp,
     retract(exp(PlayerID, CurrentExp)),
     assertz(exp(PlayerID, NewTotalExp)),
-
     check_exp_level_up(PlayerID).
 
 check_exp_level_up(ID) :-
@@ -149,14 +147,15 @@ check_exp_level_up(ID) :-
             id_to_name(ID,Name),
             NewLevel is Level + 1,
             format('Level up! ~w naik ke level ~d!~n', [Name, NewLevel]),
+            format('Stat ~w meningkat: HP +2, ATK +1, DEF +1~n', [Name]),
             check_exp_level_up(ID)  % Cek lagi, bisa jadi naik lebih dari 1 level
         ;
             true
     ).
 
 gain_exp_after_battle_all(EnemyID) :-
-    forall(party(_,PlayerID),
-        gain_exp_after_battle(PlayerID, EnemyID)
+    forall((party(_, ID), ID \= none),
+        gain_exp_after_battle(ID, EnemyID)
     ).
 
 check_faint(ID) :-
@@ -173,7 +172,7 @@ handle_faint(ID) :-
     current_pokemon(ID), !,
     id_to_name(ID, Name),
     format('~w telah meninggal :(~n', [Name]),
-    change_pokemon.  % Ganti jika player
+    change_pokemon.
 
 handle_faint(ID) :-
     pokemon_enemy(ID), !,
@@ -187,6 +186,7 @@ handle_faint(ID) :-
         format('~w dikalahkan! ~n', [Name]),
         exp_gain_notification(ID),
         gain_exp_after_battle_all(ID),
+        try_item_drop,
         format('Apakah kamu ingin menangkap ~w yang telah dikalahkan? [y/n] ~n', [Name]),
         read(Pilihan),
         (
