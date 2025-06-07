@@ -3,32 +3,32 @@
 
 % skill(Nama, Type, Power, Effect, Cooldown)
 
-skill(tackle, normal, 35, none, 0).
-skill(scratch, normal, 35, none, 0).
-skill(ember, fire, 40, burn, 0).
-skill(fire_spin, fire, 35, burn5, 2).
-skill(water_gun, water, 40, none, 0).
-skill(bubble, water, 30, lower_atk, 0).
-skill(thunder_shock, electric, 40, paralyze, 0).
-skill(quick_attack, normal, 30, none, 0).
-skill(rock_throw, rock, 50, none, 0).
-skill(gust, flying, 30, none, 0).
-skill(rest, normal, 0, heal, 0).
-skill(ice_shard, ice, 40, none, 0).
-skill(psychic_blast, psychic, 25, confuse, 0).
-skill(mind_shock, psychic, 20, area_damage, 2).
+skill(tackle, normal, 35, none, 2).
+skill(scratch, normal, 35, none, 2).
+skill(ember, fire, 40, burn, 3).
+skill(fire_spin, fire, 35, heavy_burn, 3).
+skill(water_gun, water, 40, none, 3).
+skill(bubble, water, 30, weaken, 3).
+skill(thunder_shock, electric, 40, paralyze, 3).
+skill(quick_attack, normal, 30, none, 2).
+skill(rock_throw, rock, 50, none, 3).
+skill(gust, flying, 30, none, 2).
+skill(rest, normal, 0, heal, 3).
+skill(ice_shard, ice, 40, none, 3).
+skill(psychic_blast, psychic, 25, confuse, 3).
+skill(mind_shock, psychic, 20, area_damage, 3).
 
 
 % effect_detail(EffectName, Description, Duration, ActionType)
 
 effect_detail(none, '-', 0, none).
 effect_detail(burn, 'Target kehilangan 3 HP/turn selama 2 turn', 2, hp_minus_3).
-effect_detail(burn5, 'Target kehilangan 5 HP/turn selama 2 turn', 2, hp_minus_5).
-effect_detail(lower_atk, 'Turunkan ATK lawan sebesar 3 (permanent)', 0, atk_minus_3).
-effect_detail(paralyze, '20% gagal menyerang setiap turn', 3, fail_chance_20).
+effect_detail(heavy_burn, 'Target kehilangan 5 HP/turn selama 2 turn', 2, hp_minus_5).
+effect_detail(weaken, 'Turunkan ATK lawan sebesar 3 (permanent)', 0, atk_minus_3).
+effect_detail(paralyze, '20% gagal menyerang setiap turn', 4, fail_chance_20).
 effect_detail(heal, 'Pulihkan 40% HP', 0, heal).
 effect_detail(area_damage, 'Serang semua Pokémon lawan', 0, aoe).
-effect_detail(confuse, '20% musuh skip turn', 1, skip_20).
+effect_detail(confuse, '20% musuh skip turn', 2, skip_20).
 
 
 % effectiveness(TypeAttack, TypeTarget, Multiplier)

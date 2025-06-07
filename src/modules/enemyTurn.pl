@@ -4,6 +4,7 @@ enemy_action :-
 
 enemy_action :-
     pokemon_enemy(EnemyID),
+    reset_defend(EnemyID),
     tick_status_effects,
     check_faint(EnemyID),
     reduce_cooldowns(EnemyID),
@@ -21,6 +22,7 @@ enemy_action :-
         R =< 100,
         try_enemy_skill(2)
     ).
+
 
 try_enemy_skill(Index):-
     pokemon_enemy(EnemyID),
@@ -42,9 +44,12 @@ try_enemy_skill(Index):-
 enemy_attack :-
     in_battle,
     current_pokemon(PokeID),
+    (
+        check_blocking_status(EnemyID)
+    ;
     pokemon_enemy(EnemyID),
-    species(PokeID, PokeName),
-    species(EnemyID, EnemyName),
+    id_to_name(PokeID ,PokeName),
+    id_to_name(EnemyID ,EnemyName),
     stats(EnemyID, _, Atk, _),
     stats(PokeID, _, _, Def),
     type(PokeID, TargetType),
@@ -57,26 +62,33 @@ enemy_attack :-
 
     stats(PokeID,NewHP,_,_),
     base_stats(PokeID,MaxHP,_,_),
-    format('~w menyerang ~w!~n', [EnemyName, PokeName]),
+    format('~n~w menyerang ~w!~n', [EnemyName, PokeName]),
     format('Damage: ~w~n', [Damage]),
     format('HP ~w tersisa: ~w/~w.~n', [PokeName, NewHP, MaxHP]),
-    check_faint(PokeID).
+    check_faint(PokeID)
+    ).
 
 enemy_defend :-
     in_battle,
     pokemon_enemy(PokeID),
-    species(PokeID, PokeName),
-    stats(PokeID,_,_,Def),
-    NewDef is Def * 1.3,
-    retract(stats(PokeID, HP, Atk, Def)),
-    assertz(stats(PokeID, HP, Atk, NewDef)),
-
-    format('~w dalam posisi bertahan! Defense naik 30%% untuk 1 turn.~n', [PokeName]), nl.
+    ( 
+        check_blocking_status(PokeID)
+    ;
+        id_to_name(PokeID, PokeName),
+        stats(PokeID,_,_,Def),
+        NewDef is Def * 1.3,
+        retract(stats(PokeID, HP, Atk, Def)),
+        assertz(stats(PokeID, HP, Atk, NewDef)),
+        assertz(temp_def_boost(PokeID, Def)),
+        format('~n~w dalam posisi bertahan! Defense naik 30%% untuk 1 turn.~n', [PokeName]), nl
+    ).
 
 enemy_skill(Index) :-
     in_battle,
     pokemon_enemy(PokeID),
-    species(PokeID, PokeName),
+    ( check_blocking_status(PokeID)
+    ;
+    id_to_name(PokeID, PokeName),
     skills(PokeID, SkillList),
     nth1(Index, SkillList, SkillName),
 
@@ -85,16 +97,15 @@ enemy_skill(Index) :-
     current_pokemon(EnemyID),
     stats(EnemyID, _, _, Def),
     type(EnemyID, TargetType),
-    species(EnemyID,EnemyName),
+    id_to_name(EnemyID,EnemyName),
 
     damage_calculation(Power, Atk, Def, SkillType, TargetType, Damage),
     deal_damage(EnemyID, Damage),
 
-    format('~w menggunakan skill "~w"!~n', [PokeName, SkillName]),
+    format('~n~w menggunakan skill "~w"!~n', [PokeName, SkillName]),
     (
         Effect = heal,
-        apply_status(PokeID, Effect),
-        assertz(status_effect(PokeID, heal, 1, tidur))
+        apply_heal(PokeID)
     ;
         format('~w menghasilkan damage sebesar ~w.~n', [PokeName, Damage]),
         apply_status(EnemyID, Effect)
@@ -105,4 +116,5 @@ enemy_skill(Index) :-
     stats(EnemyID,NewHP,_,_),
     base_stats(EnemyID,MaxHP,_,_),
     format('HP ~w tersisa: ~w/~w.~n', [EnemyName, NewHP, MaxHP]),
-    check_faint(EnemyID).
+    check_faint(EnemyID)
+    ).
